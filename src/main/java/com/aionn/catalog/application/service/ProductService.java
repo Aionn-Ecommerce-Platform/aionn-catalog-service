@@ -566,7 +566,7 @@ public class ProductService {
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public void syncAllToSearchIndex() {
+    public long syncAllToSearchIndex() {
         log.info("Syncing all published products to the catalog search index...");
         int limit = searchIndexBatchPolicy.batchSize();
         int offset = 0;
@@ -585,6 +585,7 @@ public class ProductService {
             offset += limit;
         }
         log.info("Synced {} published products to the catalog search index", total);
+        return total;
     }
 
     private ProductSearchDocument buildSearchDocument(Product product) {
