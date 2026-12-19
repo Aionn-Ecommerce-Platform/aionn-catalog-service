@@ -15,19 +15,51 @@ public class CatalogIndexStartupInitializer {
 
     private final ProductService productService;
     private final ObjectProvider<OpenSearchIndexInitializer> indexInitializer;
+    private final SearchIndexTarget searchIndexTarget;
 
     public CatalogIndexStartupInitializer(
             ProductService productService,
-            ObjectProvider<OpenSearchIndexInitializer> indexInitializer) {
+            ObjectProvider<OpenSearchIndexInitializer> indexInitializer,
+            SearchIndexTarget searchIndexTarget) {
         this.productService = productService;
         this.indexInitializer = indexInitializer;
+        this.searchIndexTarget = searchIndexTarget;
     }
 
     @Order(1)
     @EventListener(ApplicationReadyEvent.class)
     public void initializeIndex() {
         log.info("Application ready; triggering catalog search index sync...");
-        indexInitializer.ifAvailable(OpenSearchIndexInitializer::ensureIndexExists);
+        OpenSearchIndexInitializer initializer = indexInitializer.getIfAvailable();
+        if (initializer == null) {
+            syncExistingIndex();
+            return;
+        }
+
+        OpenSearchIndexInitializer.RebuildPlan plan = initializer.prepareRebuild();
+        if (plan == null) {
+            log.warn("Could not prepare staging OpenSearch index; syncing into the existing index without rebuild");
+            initializer.ensureIndexExists();
+            syncExistingIndex();
+            return;
+        }
+
+        boolean activated = false;
+        searchIndexTarget.useWriteIndex(plan.stagingIndex());
+        try {
+            long syncedDocuments = productService.syncAllToSearchIndex();
+            activated = initializer.activateRebuild(plan, syncedDocuments);
+        } catch (RuntimeException ex) {
+            log.error("Failed to rebuild catalog search index from published products", ex);
+        } finally {
+            searchIndexTarget.clearWriteIndex();
+            if (!activated) {
+                initializer.abortRebuild(plan);
+            }
+        }
+    }
+
+    private void syncExistingIndex() {
         try {
             productService.syncAllToSearchIndex();
         } catch (RuntimeException ex) {

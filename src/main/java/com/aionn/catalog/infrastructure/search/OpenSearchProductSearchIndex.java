@@ -4,7 +4,6 @@ import com.aionn.catalog.application.dto.search.ProductSearchCriteria;
 import com.aionn.catalog.application.dto.search.ProductSearchDocument;
 import com.aionn.catalog.application.port.out.search.ProductSearchIndex;
 import com.aionn.catalog.infrastructure.config.properties.CatalogSearchProperties;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.opensearch.client.json.JsonData;
 import org.opensearch.client.opensearch.OpenSearchClient;
@@ -34,7 +33,6 @@ import java.util.Optional;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "catalog.search", name = "provider", havingValue = "opensearch")
 public class OpenSearchProductSearchIndex implements ProductSearchIndex {
 
@@ -51,16 +49,30 @@ public class OpenSearchProductSearchIndex implements ProductSearchIndex {
 
     private final OpenSearchClient client;
     private final CatalogSearchProperties searchProperties;
+    private final SearchIndexTarget searchIndexTarget;
 
-    private String index() {
+    public OpenSearchProductSearchIndex(
+            OpenSearchClient client,
+            CatalogSearchProperties searchProperties,
+            SearchIndexTarget searchIndexTarget) {
+        this.client = client;
+        this.searchProperties = searchProperties;
+        this.searchIndexTarget = searchIndexTarget;
+    }
+
+    private String readIndex() {
         return searchProperties.opensearch().indexName();
+    }
+
+    private String writeIndex() {
+        return searchIndexTarget.writeIndex(readIndex());
     }
 
     @Override
     public void index(ProductSearchDocument document) {
         try {
             client.index(IndexRequest.of(req -> req
-                    .index(index())
+                    .index(writeIndex())
                     .id(document.productId())
                     .document(document)));
         } catch (IOException ex) {
@@ -77,7 +89,7 @@ public class OpenSearchProductSearchIndex implements ProductSearchIndex {
             BulkRequest.Builder bulk = new BulkRequest.Builder();
             for (ProductSearchDocument doc : documents) {
                 bulk.operations(op -> op.index(idx -> idx
-                        .index(index())
+                        .index(writeIndex())
                         .id(doc.productId())
                         .document(doc)));
             }
@@ -98,7 +110,7 @@ public class OpenSearchProductSearchIndex implements ProductSearchIndex {
     @Override
     public void remove(String productId) {
         try {
-            client.delete(DeleteRequest.of(req -> req.index(index()).id(productId)));
+            client.delete(DeleteRequest.of(req -> req.index(writeIndex()).id(productId)));
         } catch (IOException ex) {
             throw new IllegalStateException("OpenSearch delete failed", ex);
         }
@@ -124,7 +136,7 @@ public class OpenSearchProductSearchIndex implements ProductSearchIndex {
             }));
 
             SearchRequest.Builder reqBuilder = new SearchRequest.Builder()
-                    .index(index())
+                    .index(readIndex())
                     .from(criteria.page() * criteria.size())
                     .size(criteria.size())
                     .query(mainQuery)

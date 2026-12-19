@@ -950,7 +950,7 @@ class ProductServiceTest {
                                 anyLong()))
                                 .thenReturn(doc);
 
-                productService.syncAllToSearchIndex();
+                assertThat(productService.syncAllToSearchIndex()).isEqualTo(1L);
 
                 verify(catalogSearchIndex).indexAll(List.of(doc));
         }
