@@ -42,7 +42,7 @@ Service map:
 - **Catalog taxonomy:** category tree CRUD and move, brands CRUD (CS admins may correct content; structural changes require `SYSTEM_ADMIN`), and per-category attribute templates with filterable keys and Vietnamese/English labels.
 - **Search:** product search with facets, SKU lookup, search history recording, and `SearchPerformed`/`ProductViewed` events used by recommendations and analytics. Product and merchant changes update the index asynchronously; sold counts reindex the product.
 - **Reviews and Q&A:** review eligibility, submit/update/delete own review, merchant replies and abuse reports, admin hide/delete/restore, rating summary, product questions with merchant answers, and moderation lists.
-- **Storefront engagement:** wishlist, back-in-stock alerts (notified on `StockReplenished` and emitting `ProductBackInStock`), merchant follow/unfollow, merchant follower notifications on new vouchers/flash sales, and browsing-history tracking.
+- **Storefront engagement:** wishlist, back-in-stock alerts (notified on `StockReplenished` and emitting `ProductBackInStock`), merchant follow/unfollow, merchant follower notifications when a product is published (`MerchantFollowerProductListener` emits `MerchantFollowerNotificationIntegrationEvent` with type `PRODUCT_PUBLISHED`), and browsing-history tracking. Voucher/flash-sale follower notifications are emitted by the promotion service.
 - **Media:** merchant-only signed upload parameters for product images; authenticated signed upload parameters for review images.
 - **Admin tooling:** product moderation queue, merchant analytics, product analytics, platform-wide settings, and moderation for reviews/merchants/categories/brands.
 
@@ -65,6 +65,8 @@ All REST responses use the shared `ApiResponse<T>` envelope. Protected endpoints
 | `/api/v1/catalog/products/{productId}/variants/{skuId}/stock-alert` | Back-in-stock alert subscribe/cancel/status. |
 | `/api/v1/catalog/media/upload-signatures` | Signed Cloudinary upload parameters for product and review images. |
 | `/internal/rpc/catalog/**` | Internal contract RPC for other services; blocked from outside by the gateway. |
+
+Category, brand, and review delete endpoints return `204 No Content` with no `ApiResponse` body; clients should not parse those successful responses as envelopes.
 
 ## Data and messaging
 
@@ -100,24 +102,35 @@ Secrets are supplied through environment variables (local `envs/catalog.env`; Ku
 
 ## Development
 
-Requires Java 21. Tests use JUnit 5, Spring slices, and shared test support.
+Requires Java 21. Tests use JUnit 5, Spring slices, and shared test support. The build resolves `com.aionn.platform:shared-*` artifacts from GitHub Packages or `mavenLocal`; set `GITHUB_ACTOR` and `GITHUB_TOKEN` (or Gradle properties `gpr.user`/`gpr.key`) before building a clean checkout, or install the shared artifacts to `mavenLocal`.
 
 ```bash
+chmod +x ./gradlew
 ./gradlew test
 ./gradlew bootRun
 ./gradlew bootJar
 ```
 
-Build and run the container image (the Dockerfile copies the already-built boot jar):
+Build and run the container image (the Dockerfile copies the already-built boot jar). The example joins the workspace Compose network `aionn_default` (project name `aionn`) so `postgres-catalog`, `redis`, `opensearch`, `kafka`, and other service names resolve; start the Compose dependencies first and set the placeholder values locally:
 
 ```bash
+chmod +x ./gradlew
+export POSTGRES_PASSWORD='change-me'
+export REDIS_PASSWORD='redis'
 ./gradlew bootJar
 docker build -t aionn-catalog-service .
-docker run --rm -p 8082:8082 \
+docker run --rm -p 8082:8082 --network aionn_default \
   -e POSTGRES_HOST=postgres-catalog \
   -e POSTGRES_USER=aionn_catalog_app \
-  -e POSTGRES_PASSWORD=<secret> \
+  -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+  -e REDIS_HOST=redis \
+  -e REDIS_PASSWORD="$REDIS_PASSWORD" \
+  -e EUREKA_URL=http://aionn-discovery:8761/eureka/ \
+  -e SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092 \
   -e CATALOG_SEARCH_OPENSEARCH_HOST=opensearch \
+  -e CLOUDINARY_CLOUD_NAME=local-cloud \
+  -e CLOUDINARY_API_KEY=local-key \
+  -e CLOUDINARY_API_SECRET=local-secret \
   aionn-catalog-service
 ```
 
