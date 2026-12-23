@@ -466111,8 +466111,8 @@ UPDATE product_translations
  WHERE description ~* '^[[:space:]]*MÔ TẢ SẢN PHẨM[[:space:]]+';
 
 -- description is legacy and no longer used by the application.
-ALTER TABLE product_translations DROP COLUMN IF EXISTS description;
-ALTER TABLE products DROP COLUMN IF EXISTS description;
+ALTER TABLE product_translations DROP COLUMN IF EXISTS ai_description;
+ALTER TABLE products DROP COLUMN IF EXISTS ai_description;
 
 -- Commission is now a single platform-wide setting in catalog_settings.
 -- Merchant rows no longer carry their own rate; settlements read the platform
