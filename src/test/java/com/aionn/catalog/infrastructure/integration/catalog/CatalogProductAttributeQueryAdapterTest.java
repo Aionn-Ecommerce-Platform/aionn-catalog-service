@@ -174,6 +174,9 @@ class CatalogProductAttributeQueryAdapterTest {
         assertThat(adapter.findProductIdsBySkuIds(List.of())).isEmpty();
 
         Product draft = product("P2", ProductStatus.DRAFT);
+        ProductVariant draftVariant = mock(ProductVariant.class);
+        org.mockito.Mockito.lenient().when(draftVariant.skuId()).thenReturn("S9");
+        org.mockito.Mockito.lenient().when(draft.variants()).thenReturn(List.of(draftVariant));
         Product published = product("P1", ProductStatus.PUBLISHED);
         ProductVariant v1 = mock(ProductVariant.class);
         ProductVariant v2 = mock(ProductVariant.class);
@@ -182,9 +185,9 @@ class CatalogProductAttributeQueryAdapterTest {
         when(v2.skuId()).thenReturn("S2");
         when(v3.skuId()).thenReturn("S3");
         when(published.variants()).thenReturn(List.of(v1, v2, v3));
-        when(productPersistencePort.findAllBySkuIds(List.of("S1", "S3"))).thenReturn(List.of(draft, published));
+        when(productPersistencePort.findAllBySkuIds(List.of("S1", "S3", "S9"))).thenReturn(List.of(draft, published));
 
-        assertThat(adapter.findProductIdsBySkuIds(List.of("S1", "S3")))
+        assertThat(adapter.findProductIdsBySkuIds(List.of("S1", "S3", "S9")))
                 .containsExactly(Map.entry("S1", "P1"), Map.entry("S3", "P1"));
     }
 
