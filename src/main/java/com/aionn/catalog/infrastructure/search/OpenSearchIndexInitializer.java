@@ -35,6 +35,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,6 +50,7 @@ public class OpenSearchIndexInitializer {
 
         private final OpenSearchClient client;
         private final CatalogSearchProperties searchProperties;
+        private final Clock clock;
 
         public record RebuildPlan(
                         String aliasName,
@@ -200,7 +202,7 @@ public class OpenSearchIndexInitializer {
         }
 
         private String nextStagingIndex(String indexName) {
-                return indexName + "-" + Long.toString(System.currentTimeMillis(), 36);
+                return indexName + "-" + Long.toString(clock.millis(), 36);
         }
 
         private void addAlias(String physicalIndex, String aliasName) throws IOException {

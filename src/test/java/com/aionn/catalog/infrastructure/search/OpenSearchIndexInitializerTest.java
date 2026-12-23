@@ -37,6 +37,8 @@ class OpenSearchIndexInitializerTest {
     private OpenSearchClient client;
     private OpenSearchIndicesClient indices;
     private OpenSearchIndexInitializer initializer;
+    private static final java.time.Clock FIXED_CLOCK =
+            java.time.Clock.fixed(java.time.Instant.parse("2026-01-01T00:00:00Z"), java.time.ZoneOffset.UTC);
 
     @BeforeEach
     void setUp() {
@@ -46,7 +48,7 @@ class OpenSearchIndexInitializerTest {
         CatalogSearchProperties props = new CatalogSearchProperties("opensearch",
                 new CatalogSearchProperties.OpenSearch("localhost", 9200, "http", "catalog-products", "", "",
                         Duration.ofSeconds(3), Duration.ofSeconds(10), 1, 0, 2, 15, 50, 100, 50));
-        initializer = new OpenSearchIndexInitializer(client, props);
+        initializer = new OpenSearchIndexInitializer(client, props, FIXED_CLOCK);
     }
 
     private static OpenSearchException unavailable() {
