@@ -38,9 +38,9 @@ public class AccountDeletionListener {
                 "SELECT DISTINCT product_id FROM product_reviews WHERE user_id = ?", String.class, userId);
         int reviews = jdbcTemplate.update("DELETE FROM product_reviews WHERE user_id = ?", userId);
         reindexAfterCommit(reviewedProducts);
-        log.info("Account {} deleted: erased {} wishlist items, {} stock alerts, {} history rows, "
+        log.info("Account deleted: erased {} wishlist items, {} stock alerts, {} history rows, "
                         + "{} follows, {} questions, {} reviews; refreshing search docs for {} products",
-                userId, wishlist, alerts, history, follows, questions, reviews, reviewedProducts.size());
+                wishlist, alerts, history, follows, questions, reviews, reviewedProducts.size());
     }
 
     private void reindexAfterCommit(List<String> productIds) {
