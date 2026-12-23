@@ -47,7 +47,7 @@ INSERT INTO brands (brand_id, name, logo_url, description, status, version, crea
 ('01M74HBRFM3CR5RBWG8WQZVAEX', 'Thiết bị thông minh Vina', 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=200&q=80', 'Các thiết bị IoT cao cấp sản xuất tại Việt Nam.', 'ACTIVE', 0, '2026-10-11 07:15:44.631276+00:00', '2026-10-11 07:15:44.631276+00:00'),
 ('01M74HBRFN9VFJ0HCEKVD3XS4W', 'Thiết bị gia dụng Zephyr', 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=200&q=80', 'Thiết bị gia dụng thông minh thế hệ mới.', 'ACTIVE', 0, '2026-10-11 07:15:44.631276+00:00', '2026-10-11 07:15:44.631276+00:00');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug)
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug)
 SELECT seed.product_id, seed.merchant_id, seed.brand_id, seed.name, seed.category_ids, seed.image_list, seed.tags,
        CASE
            WHEN seed.collection_ids <> '[]'::jsonb THEN seed.collection_ids
@@ -57,7 +57,7 @@ SELECT seed.product_id, seed.merchant_id, seed.brand_id, seed.name, seed.categor
            WHEN seed.category_ids ?| ARRAY['01M74HE3N76WFH74WV4T5K8GGG','01M74HE3N83EMA729168PYZ198'] THEN '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb
            ELSE seed.collection_ids
        END,
-       seed.attributes, seed.ai_description, seed.status, seed.version, seed.created_at::timestamptz, seed.updated_at::timestamptz,
+       seed.attributes, seed.description, seed.status, seed.version, seed.created_at::timestamptz, seed.updated_at::timestamptz,
        left(trim(both '-' FROM regexp_replace(regexp_replace(unaccent(lower(replace(seed.name, 'đ', 'd'))), '[^a-z0-9]+', '-', 'g'), '-+', '-', 'g')), 250)
 FROM (VALUES
 ('01M74HBRFPWDXZ8WBWK0J1HGHN', '01M74HBREYHVRKRQRRFATMWBRG', '01M74HBRFDGAXVR5XTWW85SYAJ', 'Khung ảnh cây gia đình lưu giữ kỷ niệm', '["01M74HE3N5PV0GTA9WGCR4EASP", "01M74HE3N6JBESAW2BKYA16FN9"]'::jsonb, '["https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp", "https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp", "https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp"]'::jsonb, '["neural", "panel", "alpha"]'::jsonb, '[]'::jsonb, '{"brand": "Apex", "voltage": "220V", "material": "Tempered Glass", "connectivity": "Zigbee 3.0"}'::jsonb, 'MÔ TẢ SẢN PHẨM
@@ -43980,7 +43980,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 - Vui lòng đọc hướng dẫn sử dụng trước khi dùng, đặc biệt với sản phẩm chăm sóc sức khỏe/làm đẹp.
 
 - Ngừng sử dụng và liên hệ bộ phận hỗ trợ nếu phát sinh dấu hiệu bất thường.', 'PUBLISHED', 0, '2026-10-11 07:15:44.631276+00:00', '2026-10-11 07:15:44.631276+00:00'))
-AS seed(product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at);
+AS seed(product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at);
 
 INSERT INTO product_variants (sku_id, product_id, attribute_values, price, currency, original_price, weight_gram, length_cm, width_cm, height_cm)
 SELECT seed.sku_id, seed.product_id, seed.attribute_values, seed.price::numeric, seed.currency, seed.original_price::numeric,
@@ -45504,7 +45504,7 @@ LEFT JOIN LATERAL (
        LIMIT 1
 ) pick ON TRUE;
 
-INSERT INTO product_translations (product_id, locale, name, ai_description, created_at, updated_at) VALUES
+INSERT INTO product_translations (product_id, locale, name, description, created_at, updated_at) VALUES
 ('01M74HBRFPWDXZ8WBWK0J1HGHN', 'en', 'Alpha 1 Neural Control Panel', 'Khung ảnh cây gia đình lưu giữ kỷ niệm', '2026-10-11 07:15:44.631276+00:00', '2026-10-11 07:15:44.631276+00:00'),
 ('01M74HBRFQHPHC0TCAR579HANH', 'en', 'Alpha 2 Classic Sweater', 'Set đầm dự tiệc phong cách corset chân váy đen', '2026-10-11 07:15:44.631276+00:00', '2026-10-11 07:15:44.631276+00:00'),
 ('01M74HBRFR2JYSY2TR9K8H1S3D', 'en', 'Prime 3 Hydrating Loafer', 'Giày thể thao sneaker phong cách Off-White đỏ trắng', '2026-10-11 07:15:44.631276+00:00', '2026-10-11 07:15:44.631276+00:00'),
@@ -50453,7 +50453,7 @@ FROM (VALUES
 WHERE p.product_id = v.product_id;
 
 UPDATE product_translations AS pt
-SET ai_description = p.name
+SET description = p.name
 FROM products p
 WHERE pt.product_id = p.product_id AND pt.locale = 'en';
 
@@ -50537,7 +50537,7 @@ INSERT INTO categories (category_id, parent_id, name, slug, icon_url, is_active,
 ('01M9CT00000000000000000015', '01M9CT00000000000000000002', 'Ô tô', 'vehicle', 'https://cdn.dummyjson.com/product-images/vehicle/dodge-hornet-gt-plus/1.webp', TRUE, NOW(), NOW(), NULL),
 ('01M9CT00000000000000000016', '01M9CT00000000000000000002', 'Xe máy', 'motorcycle', 'https://cdn.dummyjson.com/product-images/motorcycle/kawasaki-z800/1.webp', TRUE, NOW(), NOW(), NULL);
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000000001',  '01M9MC00000000000000000010',  '01M9BR00000000000000000001', 'Laptop Pro 14 inch Plus Edition',  '["01M74HE3MSF6NPJ5SQ5Q13S53B"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp","https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/2.webp","https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp"]'::jsonb,  '["chính hãng","bảo hành 24 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"24 tháng","origin":"Việt Nam","connectivity":"Wi-Fi 6, Bluetooth 5.3","brand":"Voltix","model":"MacBook Pro 14 inch"}'::jsonb,  'MacBook Pro 14 inch 256GB là mẫu laptop cao cấp của Voltix, phù hợp cho công việc văn phòng, học tập và sáng tạo nội dung. Máy có thiết kế mỏng nhẹ, màn hình sắc nét, bàn phím êm và thời lượng pin ổn định. Sản phẩm được phân phối chính hãng, bảo hành 24 tháng và hỗ trợ trả góp 0%.',  'PUBLISHED',  0,  NOW(),  NOW(), 'laptop-pro-14-inch-plus-edition'),
 ('01M9PR00000000000000000002',  '01M74HBREX2WAZ0VSESYNK32WH',  '01M9BR00000000000000000001', 'Laptop Dual Screen Pro Plus Edition',  '["01M74HE3MSF6NPJ5SQ5Q13S53B"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/1.webp","https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/2.webp","https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/3.webp"]'::jsonb,  '["chính hãng","bảo hành 24 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"24 tháng","origin":"Việt Nam","connectivity":"Wi-Fi 6, Bluetooth 5.3","brand":"Voltix","model":"Zenbook Pro Dual Screen"}'::jsonb,  'Zenbook Pro Dual Screen 256GB là mẫu laptop cao cấp của Voltix, phù hợp cho công việc văn phòng, học tập và sáng tạo nội dung. Máy có thiết kế mỏng nhẹ, màn hình sắc nét, bàn phím êm và thời lượng pin ổn định. Sản phẩm được phân phối chính hãng, bảo hành 24 tháng và hỗ trợ trả góp 0%.',  'PUBLISHED',  0,  NOW(),  NOW(), 'laptop-dual-screen-pro-plus-edition'),
 ('01M9PR00000000000000000003',  '01M74HBREZ61R0J1RKC89RKK9Z',  '01M9BR00000000000000000001', 'Laptop X Pro Plus Edition',  '["01M74HE3MSF6NPJ5SQ5Q13S53B"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/1.webp","https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/2.webp","https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/3.webp"]'::jsonb,  '["chính hãng","bảo hành 24 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"24 tháng","origin":"Việt Nam","connectivity":"Wi-Fi 6, Bluetooth 5.3","brand":"Voltix","model":"MateBook X Pro"}'::jsonb,  'MateBook X Pro 256GB là mẫu laptop cao cấp của Voltix, phù hợp cho công việc văn phòng, học tập và sáng tạo nội dung. Máy có thiết kế mỏng nhẹ, màn hình sắc nét, bàn phím êm và thời lượng pin ổn định. Sản phẩm được phân phối chính hãng, bảo hành 24 tháng và hỗ trợ trả góp 0%.',  'PUBLISHED',  0,  NOW(),  NOW(), 'laptop-x-pro-plus-edition'),
@@ -51039,7 +51039,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR000000000000000001f3',  '01M9MC00000000000000000011',  '01M9BR00000000000000000001', 'Gậy selfie Bluetooth Pro Studio',  '["01M74HE3MZTQWD9M95JYT23FJH"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/2.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/3.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","phụ kiện công nghệ"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","brand":"Voltix","model":"Tai nghe AirPods"}'::jsonb,  'Tai nghe AirPods Slim đến từ Voltix, là phụ kiện công nghệ được thiết kế để kết nối nhanh, hoạt động ổn định và dễ sử dụng hằng ngày. Sản phẩm tương thích với nhiều thiết bị phổ biến, hoàn thiện tốt và có bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'gay-selfie-bluetooth-pro-studio'),
 ('01M9PR000000000000000001f4',  '01M9MC0000000000000000002c',  '01M9BR00000000000000000001', 'Chân máy ảnh Pro Studio',  '["01M74HE3MZTQWD9M95JYT23FJH"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","phụ kiện công nghệ"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","brand":"Voltix","model":"Tai nghe AirPods Max"}'::jsonb,  'Tai nghe AirPods Max Slim đến từ Voltix, là phụ kiện công nghệ được thiết kế để kết nối nhanh, hoạt động ổn định và dễ sử dụng hằng ngày. Sản phẩm tương thích với nhiều thiết bị phổ biến, hoàn thiện tốt và có bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'chan-may-anh-pro-studio');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR000000000000000001f5',  '01M74HBREX2WAZ0VSESYNK32WH',  '01M9BR00000000000000000001', 'Củ sạc nhanh Plus Edition',  '["01M74HE3MZTQWD9M95JYT23FJH"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","phụ kiện công nghệ"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","brand":"Voltix","model":"Loa thông minh Echo Plus"}'::jsonb,  'Loa thông minh Echo Plus Slim đến từ Voltix, là phụ kiện công nghệ được thiết kế để kết nối nhanh, hoạt động ổn định và dễ sử dụng hằng ngày. Sản phẩm tương thích với nhiều thiết bị phổ biến, hoàn thiện tốt và có bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'cu-sac-nhanh-plus-edition'),
 ('01M9PR000000000000000001f6',  '01M74HBRF09PJDBVPHY3CD92PZ',  '01M9BR00000000000000000001', 'Cáp sạc nhanh Plus Edition',  '["01M74HE3MZTQWD9M95JYT23FJH"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","phụ kiện công nghệ"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","brand":"Voltix","model":"Loa HomePod Mini"}'::jsonb,  'Loa HomePod Mini Slim đến từ Voltix, là phụ kiện công nghệ được thiết kế để kết nối nhanh, hoạt động ổn định và dễ sử dụng hằng ngày. Sản phẩm tương thích với nhiều thiết bị phổ biến, hoàn thiện tốt và có bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'cap-sac-nhanh-plus-edition'),
 ('01M9PR000000000000000001f7',  '01M74HBRF7ZEBJ9H42NXPDZMRN',  '01M9BR00000000000000000001', 'Sạc không dây Plus Edition',  '["01M74HE3MZTQWD9M95JYT23FJH"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/1.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","phụ kiện công nghệ"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","brand":"Voltix","model":"Sạc không dây AirPower"}'::jsonb,  'Sạc không dây AirPower Slim đến từ Voltix, là phụ kiện công nghệ được thiết kế để kết nối nhanh, hoạt động ổn định và dễ sử dụng hằng ngày. Sản phẩm tương thích với nhiều thiết bị phổ biến, hoàn thiện tốt và có bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'sac-khong-day-plus-edition'),
@@ -51541,7 +51541,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR000000000000000003e7',  '01M9MC00000000000000000011',  '01M9BR00000000000000000002', 'Điện thoại 5s Plus Advanced',  '["01M74HE3MTWMV75K99ZEVDT3ZF"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/1.webp","https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/2.webp","https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/3.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"5G, Wi-Fi 6, Bluetooth 5.3","brand":"PixelForge","model":"Điện thoại iPhone 5s"}'::jsonb,  'Điện thoại iPhone 5s 5G 128GB là điện thoại thông minh của PixelForge với màn hình lớn, camera sắc nét và hiệu năng ổn định. Máy phù hợp cho nhu cầu liên lạc, giải trí, chụp ảnh và làm việc di động. Sản phẩm nguyên seal, bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dien-thoai-5s-plus-advanced'),
 ('01M9PR000000000000000003e8',  '01M9MC00000000000000000010',  '01M9BR00000000000000000002', 'Điện thoại 6 Plus Advanced',  '["01M74HE3MTWMV75K99ZEVDT3ZF"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/smartphones/iphone-6/1.webp","https://cdn.dummyjson.com/product-images/smartphones/iphone-6/2.webp","https://cdn.dummyjson.com/product-images/smartphones/iphone-6/3.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"5G, Wi-Fi 6, Bluetooth 5.3","brand":"PixelForge","model":"Điện thoại iPhone 6"}'::jsonb,  'Điện thoại iPhone 6 5G 128GB là điện thoại thông minh của PixelForge với màn hình lớn, camera sắc nét và hiệu năng ổn định. Máy phù hợp cho nhu cầu liên lạc, giải trí, chụp ảnh và làm việc di động. Sản phẩm nguyên seal, bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dien-thoai-6-plus-advanced');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR000000000000000003e9',  '01M74HBREZ61R0J1RKC89RKK9Z',  '01M9BR00000000000000000002', 'Điện thoại A57s Plus Advanced',  '["01M74HE3MTWMV75K99ZEVDT3ZF"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/1.webp","https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/2.webp","https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/3.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"5G, Wi-Fi 6, Bluetooth 5.3","brand":"PixelForge","model":"Điện thoại Oppo A57"}'::jsonb,  'Điện thoại Oppo A57 5G 128GB là điện thoại thông minh của PixelForge với màn hình lớn, camera sắc nét và hiệu năng ổn định. Máy phù hợp cho nhu cầu liên lạc, giải trí, chụp ảnh và làm việc di động. Sản phẩm nguyên seal, bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dien-thoai-a57s-plus-advanced'),
 ('01M9PR000000000000000003ea',  '01M74HBRF09PJDBVPHY3CD92PZ',  '01M9BR00000000000000000002', 'Điện thoại K1 Plus Advanced',  '["01M74HE3MTWMV75K99ZEVDT3ZF"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/1.webp","https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/2.webp","https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/3.webp","https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/4.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"5G, Wi-Fi 6, Bluetooth 5.3","brand":"PixelForge","model":"Điện thoại Oppo K1"}'::jsonb,  'Điện thoại Oppo K1 5G 128GB là điện thoại thông minh của PixelForge với màn hình lớn, camera sắc nét và hiệu năng ổn định. Máy phù hợp cho nhu cầu liên lạc, giải trí, chụp ảnh và làm việc di động. Sản phẩm nguyên seal, bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dien-thoai-k1-plus-advanced'),
 ('01M9PR000000000000000003eb',  '01M74HBREX2WAZ0VSESYNK32WH',  '01M9BR00000000000000000002', 'Điện thoại X2 Plus Advanced',  '["01M74HE3MTWMV75K99ZEVDT3ZF"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/smartphones/realme-x/1.webp","https://cdn.dummyjson.com/product-images/smartphones/realme-x/2.webp","https://cdn.dummyjson.com/product-images/smartphones/realme-x/3.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","trả góp 0%"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"5G, Wi-Fi 6, Bluetooth 5.3","brand":"PixelForge","model":"Điện thoại Realme X"}'::jsonb,  'Điện thoại Realme X 5G 128GB là điện thoại thông minh của PixelForge với màn hình lớn, camera sắc nét và hiệu năng ổn định. Máy phù hợp cho nhu cầu liên lạc, giải trí, chụp ảnh và làm việc di động. Sản phẩm nguyên seal, bảo hành 12 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dien-thoai-x2-plus-advanced'),
@@ -52043,7 +52043,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR000000000000000005db',  '01M9MC0000000000000000002c',  '01M74HBRFM3CR5RBWG8WQZVAEX', 'Loa thông minh Mini Max Sound',  '["01M9CT00000000000000000004"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","âm thanh"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","battery":"Up to 30 hours","brand":"Thiết bị thông minh Vina","model":"Loa HomePod Mini"}'::jsonb,  'Loa HomePod Mini Gen 2 của Thiết bị thông minh Vina mang đến âm thanh chi tiết, kết nối ổn định và thiết kế gọn nhẹ. Sản phẩm phù hợp để nghe nhạc, xem phim, học online và làm việc. Bảo hành 12 tháng, hỗ trợ đổi trả theo quy định.',  'PUBLISHED',  0,  NOW(),  NOW(), 'loa-thong-minh-mini-max-sound'),
 ('01M9PR000000000000000005dc',  '01M9MC00000000000000000010',  '01M74HBRFM3CR5RBWG8WQZVAEX', 'Loa thông minh Plus Ultra Sound',  '["01M9CT00000000000000000004"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","âm thanh"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","battery":"Up to 30 hours","brand":"Thiết bị thông minh Vina","model":"Loa thông minh Echo Plus"}'::jsonb,  'Loa thông minh Echo Plus Gen 2 của Thiết bị thông minh Vina mang đến âm thanh chi tiết, kết nối ổn định và thiết kế gọn nhẹ. Sản phẩm phù hợp để nghe nhạc, xem phim, học online và làm việc. Bảo hành 12 tháng, hỗ trợ đổi trả theo quy định.',  'PUBLISHED',  0,  NOW(),  NOW(), 'loa-thong-minh-plus-ultra-sound');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR000000000000000005dd',  '01M9MC00000000000000000012',  '01M74HBRFM3CR5RBWG8WQZVAEX', 'Tai nghe không dây Ultra Edition',  '["01M9CT00000000000000000004"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/2.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/3.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","âm thanh"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","battery":"Up to 30 hours","brand":"Thiết bị thông minh Vina","model":"Tai nghe AirPods"}'::jsonb,  'Tai nghe AirPods Gen 3 của Thiết bị thông minh Vina mang đến âm thanh chi tiết, kết nối ổn định và thiết kế gọn nhẹ. Sản phẩm phù hợp để nghe nhạc, xem phim, học online và làm việc. Bảo hành 12 tháng, hỗ trợ đổi trả theo quy định.',  'PUBLISHED',  0,  NOW(),  NOW(), 'tai-nghe-khong-day-ultra-edition'),
 ('01M9PR000000000000000005de',  '01M74HBRF09PJDBVPHY3CD92PZ',  '01M74HBRFM3CR5RBWG8WQZVAEX', 'Tai nghe chụp tai Ultra Edition',  '["01M9CT00000000000000000004"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","âm thanh"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","battery":"Up to 30 hours","brand":"Thiết bị thông minh Vina","model":"Tai nghe AirPods Max"}'::jsonb,  'Tai nghe AirPods Max Gen 3 của Thiết bị thông minh Vina mang đến âm thanh chi tiết, kết nối ổn định và thiết kế gọn nhẹ. Sản phẩm phù hợp để nghe nhạc, xem phim, học online và làm việc. Bảo hành 12 tháng, hỗ trợ đổi trả theo quy định.',  'PUBLISHED',  0,  NOW(),  NOW(), 'tai-nghe-chup-tai-ultra-edition'),
 ('01M9PR000000000000000005df',  '01M74HBRF7ZEBJ9H42NXPDZMRN',  '01M74HBRFM3CR5RBWG8WQZVAEX', 'Tai nghe thể thao Ultra Edition',  '["01M9CT00000000000000000004"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp","https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp"]'::jsonb,  '["chính hãng","bảo hành 12 tháng","âm thanh"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"warranty":"12 tháng","origin":"Việt Nam","connectivity":"Bluetooth 5.3","battery":"Up to 30 hours","brand":"Thiết bị thông minh Vina","model":"Tai nghe Beats Flex"}'::jsonb,  'Tai nghe Beats Flex Gen 3 của Thiết bị thông minh Vina mang đến âm thanh chi tiết, kết nối ổn định và thiết kế gọn nhẹ. Sản phẩm phù hợp để nghe nhạc, xem phim, học online và làm việc. Bảo hành 12 tháng, hỗ trợ đổi trả theo quy định.',  'PUBLISHED',  0,  NOW(),  NOW(), 'tai-nghe-the-thao-ultra-edition'),
@@ -52545,7 +52545,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR000000000000000007cf',  '01M9MC00000000000000000015',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Giày cao gót nữ Plus Running',  '["01M74HE3MX1K93268VV48XMWS5"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/1.webp","https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/2.webp","https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/3.webp","https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/4.webp"]'::jsonb,  '["chính hãng","thời trang","giày dép"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Giày cao gót Calvin Klein"}'::jsonb,  'Giày cao gót Calvin Klein Size 42 của Dụng cụ thể thao FitLife có thiết kế thời trang, đế êm và chất liệu bền bỉ, phù hợp để đi làm, đi chơi hoặc vận động. Sản phẩm được kiểm tra chất lượng trước khi giao và bảo hành 6 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'giay-cao-got-nu-plus-running'),
 ('01M9PR000000000000000007d0',  '01M9MC0000000000000000002d',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Giày nữ Plus Running',  '["01M74HE3MX1K93268VV48XMWS5"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/1.webp","https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/2.webp","https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/3.webp","https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/4.webp"]'::jsonb,  '["chính hãng","thời trang","giày dép"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Giày nữ màu vàng"}'::jsonb,  'Giày nữ màu vàng Size 42 của Dụng cụ thể thao FitLife có thiết kế thời trang, đế êm và chất liệu bền bỉ, phù hợp để đi làm, đi chơi hoặc vận động. Sản phẩm được kiểm tra chất lượng trước khi giao và bảo hành 6 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'giay-nu-plus-running');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR000000000000000007d1',  '01M74HBRF5XKNWNTEXJE80S2FT',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Giày nữ màu đỏ Plus Running',  '["01M74HE3MX1K93268VV48XMWS5"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/1.webp","https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/2.webp","https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/3.webp","https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/4.webp"]'::jsonb,  '["chính hãng","thời trang","giày dép"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Giày nữ màu đỏ"}'::jsonb,  'Giày nữ màu đỏ Size 42 của Dụng cụ thể thao FitLife có thiết kế thời trang, đế êm và chất liệu bền bỉ, phù hợp để đi làm, đi chơi hoặc vận động. Sản phẩm được kiểm tra chất lượng trước khi giao và bảo hành 6 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'giay-nu-mau-do-plus-running'),
 ('01M9PR000000000000000007d2',  '01M74HBRF1C1V8QZRN6F8TNYDC',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Dép nam nữ Plus Running',  '["01M74HE3MX1K93268VV48XMWS5"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/1.webp","https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/2.webp","https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/3.webp","https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/4.webp"]'::jsonb,  '["chính hãng","thời trang","giày dép"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Dép nam nữ"}'::jsonb,  'Dép nam nữ Size 42 của Dụng cụ thể thao FitLife có thiết kế thời trang, đế êm và chất liệu bền bỉ, phù hợp để đi làm, đi chơi hoặc vận động. Sản phẩm được kiểm tra chất lượng trước khi giao và bảo hành 6 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dep-nam-nu-plus-running'),
 ('01M9PR000000000000000007d3',  '01M74HBRFBADRM08JWJW0RX3B7',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Giày sneaker Air 1 Plus Court',  '["01M74HE3MX1K93268VV48XMWS5"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/1.webp","https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/2.webp","https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/3.webp","https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/4.webp"]'::jsonb,  '["chính hãng","thời trang","giày dép"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Air Jordan 1"}'::jsonb,  'Air Jordan 1 Size 43 của Dụng cụ thể thao FitLife có thiết kế thời trang, đế êm và chất liệu bền bỉ, phù hợp để đi làm, đi chơi hoặc vận động. Sản phẩm được kiểm tra chất lượng trước khi giao và bảo hành 6 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'giay-sneaker-air-1-plus-court'),
@@ -53047,7 +53047,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR000000000000000009c3',  '01M9MC0000000000000000002d',  '01M9BR00000000000000000009', 'Áo sơ mi caro Neo Comfort',  '["01M74HE3N76WFH74WV4T5K8GGG"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/4.webp"]'::jsonb,  '["thời trang nam","chính hãng","dễ phối đồ"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Cotton","origin":"Việt Nam","fit":"Regular","brand":"StyleCraft","model":"Áo thun Aorus"}'::jsonb,  'Áo thun Aorus Regular XL của StyleCraft được may từ chất liệu cotton mềm mại, thấm hút mồ hôi và giữ phom tốt. Thiết kế dễ phối với quần tây, jean hoặc short, phù hợp cho công sở và dạo phố.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-so-mi-caro-neo-comfort'),
 ('01M9PR000000000000000009c4',  '01M9MC00000000000000000016',  '01M9BR00000000000000000009', 'Áo thun thể thao Neo Comfort',  '["01M74HE3N76WFH74WV4T5K8GGG"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/4.webp"]'::jsonb,  '["thời trang nam","chính hãng","dễ phối đồ"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Cotton","origin":"Việt Nam","fit":"Regular","brand":"StyleCraft","model":"Áo polo nam"}'::jsonb,  'Áo polo nam Regular XL của StyleCraft được may từ chất liệu cotton mềm mại, thấm hút mồ hôi và giữ phom tốt. Thiết kế dễ phối với quần tây, jean hoặc short, phù hợp cho công sở và dạo phố.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-thun-the-thao-neo-comfort');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR000000000000000009c5',  '01M74HBRF1C1V8QZRN6F8TNYDC',  '01M9BR00000000000000000009', 'Áo sơ mi họa tiết xanh Prime Edition',  '["01M74HE3N76WFH74WV4T5K8GGG"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/4.webp"]'::jsonb,  '["thời trang nam","chính hãng","dễ phối đồ"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Cotton","origin":"Việt Nam","fit":"Regular","brand":"StyleCraft","model":"Áo sơ mi họa tiết xanh"}'::jsonb,  'Áo sơ mi họa tiết xanh 2024 của StyleCraft được may từ chất liệu cotton mềm mại, thấm hút mồ hôi và giữ phom tốt. Thiết kế dễ phối với quần tây, jean hoặc short, phù hợp cho công sở và dạo phố.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-so-mi-hoa-tiet-xanh-prime-edition'),
 ('01M9PR000000000000000009c6',  '01M74HBRF8SJTFQ7MJ7CJC36H8',  '01M9BR00000000000000000009', 'Áo sơ mi kẻ Prime Edition',  '["01M74HE3N76WFH74WV4T5K8GGG"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/4.webp"]'::jsonb,  '["thời trang nam","chính hãng","dễ phối đồ"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Cotton","origin":"Việt Nam","fit":"Regular","brand":"StyleCraft","model":"Áo sơ mi kẻ"}'::jsonb,  'Áo sơ mi kẻ 2024 của StyleCraft được may từ chất liệu cotton mềm mại, thấm hút mồ hôi và giữ phom tốt. Thiết kế dễ phối với quần tây, jean hoặc short, phù hợp cho công sở và dạo phố.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-so-mi-ke-prime-edition'),
 ('01M9PR000000000000000009c7',  '01M9MC00000000000000000015',  '01M9BR00000000000000000009', 'Áo sơ mi tay ngắn Prime Edition',  '["01M74HE3N76WFH74WV4T5K8GGG"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/4.webp"]'::jsonb,  '["thời trang nam","chính hãng","dễ phối đồ"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Cotton","origin":"Việt Nam","fit":"Regular","brand":"StyleCraft","model":"Áo sơ mi tay ngắn"}'::jsonb,  'Áo sơ mi tay ngắn 2024 của StyleCraft được may từ chất liệu cotton mềm mại, thấm hút mồ hôi và giữ phom tốt. Thiết kế dễ phối với quần tây, jean hoặc short, phù hợp cho công sở và dạo phố.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-so-mi-tay-ngan-prime-edition'),
@@ -53549,7 +53549,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000000bb7',  '01M9MC00000000000000000017',  '01M9BR0000000000000000000a', 'Đồng hồ Submariner Pro Sport',  '["01M9CT00000000000000000006"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-watches/rolex-submariner-watch/1.webp","https://cdn.dummyjson.com/product-images/mens-watches/rolex-submariner-watch/2.webp","https://cdn.dummyjson.com/product-images/mens-watches/rolex-submariner-watch/3.webp"]'::jsonb,  '["đồng hồ","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Thép không gỉ","origin":"Thụy Sĩ","warranty":"24 tháng","brand":"LuxTime","model":"Submariner"}'::jsonb,  'Submariner 2025 của LuxTime là mẫu đồng hồ cao cấp với bộ máy chính xác, mặt số sắc nét và dây đeo bền bỉ. Sản phẩm phù hợp cho người yêu thích phong cách lịch lãm, sang trọng và có bảo hành 24 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dong-ho-submariner-pro-sport'),
 ('01M9PR00000000000000000bb8',  '01M74HBRF1C1V8QZRN6F8TNYDC',  '01M9BR0000000000000000000a', 'Đồng hồ Datejust Pro Sport',  '["01M9CT00000000000000000006"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-watches/rolex-datejust/1.webp","https://cdn.dummyjson.com/product-images/mens-watches/rolex-datejust/2.webp","https://cdn.dummyjson.com/product-images/mens-watches/rolex-datejust/3.webp"]'::jsonb,  '["đồng hồ","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Thép không gỉ","origin":"Thụy Sĩ","warranty":"24 tháng","brand":"LuxTime","model":"Datejust"}'::jsonb,  'Datejust 2025 của LuxTime là mẫu đồng hồ cao cấp với bộ máy chính xác, mặt số sắc nét và dây đeo bền bỉ. Sản phẩm phù hợp cho người yêu thích phong cách lịch lãm, sang trọng và có bảo hành 24 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dong-ho-datejust-pro-sport');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000000bb9',  '01M74HBRF8SJTFQ7MJ7CJC36H8',  '01M9BR0000000000000000000a', 'Đồng hồ Cellini Date Pro Sport',  '["01M9CT00000000000000000006"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-date-black-dial/1.webp","https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-date-black-dial/2.webp","https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-date-black-dial/3.webp"]'::jsonb,  '["đồng hồ","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Thép không gỉ","origin":"Thụy Sĩ","warranty":"24 tháng","brand":"LuxTime","model":"Cellini Date"}'::jsonb,  'Cellini Date 2025 của LuxTime là mẫu đồng hồ cao cấp với bộ máy chính xác, mặt số sắc nét và dây đeo bền bỉ. Sản phẩm phù hợp cho người yêu thích phong cách lịch lãm, sang trọng và có bảo hành 24 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dong-ho-cellini-date-pro-sport'),
 ('01M9PR00000000000000000bba',  '01M9MC00000000000000000015',  '01M9BR0000000000000000000a', 'Đồng hồ Master Collection Pro Sport',  '["01M9CT00000000000000000006"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/1.webp","https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/2.webp","https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/3.webp"]'::jsonb,  '["đồng hồ","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Thép không gỉ","origin":"Thụy Sĩ","warranty":"24 tháng","brand":"LuxTime","model":"Master Collection"}'::jsonb,  'Master Collection 2025 của LuxTime là mẫu đồng hồ cao cấp với bộ máy chính xác, mặt số sắc nét và dây đeo bền bỉ. Sản phẩm phù hợp cho người yêu thích phong cách lịch lãm, sang trọng và có bảo hành 24 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dong-ho-master-collection-pro-sport'),
 ('01M9PR00000000000000000bbb',  '01M9MC00000000000000000017',  '01M9BR0000000000000000000a', 'Đồng hồ dây da Pro Sport',  '["01M9CT00000000000000000006"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/1.webp","https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/2.webp","https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/3.webp"]'::jsonb,  '["đồng hồ","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Thép không gỉ","origin":"Thụy Sĩ","warranty":"24 tháng","brand":"LuxTime","model":"Leather Belt Watch"}'::jsonb,  'Leather Belt Watch 2025 của LuxTime là mẫu đồng hồ cao cấp với bộ máy chính xác, mặt số sắc nét và dây đeo bền bỉ. Sản phẩm phù hợp cho người yêu thích phong cách lịch lãm, sang trọng và có bảo hành 24 tháng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dong-ho-day-da-pro-sport'),
@@ -54051,7 +54051,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000000dab',  '01M74HBRF1C1V8QZRN6F8TNYDC',  '01M74HBRFFJ7282MPSZS1JKVBQ', 'Ba lô da trắng Plus Fashion',  '["01M9CT00000000000000000008"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/1.webp","https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/2.webp","https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/3.webp"]'::jsonb,  '["túi xách","thời trang","phụ kiện"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Thời trang Elegance","model":"Ba lô da trắng"}'::jsonb,  'Ba lô da trắng Tote của Thời trang Elegance có thiết kế thanh lịch, nhiều ngăn tiện dụng và chất liệu bền đẹp. Sản phẩm phù hợp để đi làm, dạo phố hoặc làm quà tặng cho người thân.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ba-lo-da-trang-plus-fashion'),
 ('01M9PR00000000000000000dac',  '01M9MC00000000000000000015',  '01M74HBRFFJ7282MPSZS1JKVBQ', 'Túi xách nữ đen Plus Fashion',  '["01M9CT00000000000000000008"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/1.webp","https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/2.webp","https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/3.webp"]'::jsonb,  '["túi xách","thời trang","phụ kiện"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Thời trang Elegance","model":"Túi xách nữ đen"}'::jsonb,  'Túi xách nữ đen Tote của Thời trang Elegance có thiết kế thanh lịch, nhiều ngăn tiện dụng và chất liệu bền đẹp. Sản phẩm phù hợp để đi làm, dạo phố hoặc làm quà tặng cho người thân.',  'PUBLISHED',  0,  NOW(),  NOW(), 'tui-xach-nu-den-plus-fashion');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000000dad',  '01M9MC00000000000000000019',  '01M74HBRFFJ7282MPSZS1JKVBQ', 'Túi xách nữ xanh Max Edition',  '["01M9CT00000000000000000008"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-bags/blue-women''s-handbag/1.webp","https://cdn.dummyjson.com/product-images/womens-bags/blue-women''s-handbag/2.webp","https://cdn.dummyjson.com/product-images/womens-bags/blue-women''s-handbag/3.webp"]'::jsonb,  '["túi xách","thời trang","phụ kiện"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Thời trang Elegance","model":"Túi xách nữ xanh"}'::jsonb,  'Túi xách nữ xanh 2024 của Thời trang Elegance có thiết kế thanh lịch, nhiều ngăn tiện dụng và chất liệu bền đẹp. Sản phẩm phù hợp để đi làm, dạo phố hoặc làm quà tặng cho người thân.',  'PUBLISHED',  0,  NOW(),  NOW(), 'tui-xach-nu-xanh-max-edition'),
 ('01M9PR00000000000000000dae',  '01M74HBRF8SJTFQ7MJ7CJC36H8',  '01M74HBRFFJ7282MPSZS1JKVBQ', 'Túi da nữ Max Edition',  '["01M9CT00000000000000000008"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-bags/heshe-women''s-leather-bag/1.webp","https://cdn.dummyjson.com/product-images/womens-bags/heshe-women''s-leather-bag/2.webp","https://cdn.dummyjson.com/product-images/womens-bags/heshe-women''s-leather-bag/3.webp"]'::jsonb,  '["túi xách","thời trang","phụ kiện"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Thời trang Elegance","model":"Túi da nữ Heshe"}'::jsonb,  'Túi da nữ Heshe 2024 của Thời trang Elegance có thiết kế thanh lịch, nhiều ngăn tiện dụng và chất liệu bền đẹp. Sản phẩm phù hợp để đi làm, dạo phố hoặc làm quà tặng cho người thân.',  'PUBLISHED',  0,  NOW(),  NOW(), 'tui-da-nu-max-edition'),
 ('01M9PR00000000000000000daf',  '01M74HBRF1C1V8QZRN6F8TNYDC',  '01M74HBRFFJ7282MPSZS1JKVBQ', 'Túi xách nữ cao cấp Max Edition',  '["01M9CT00000000000000000008"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/1.webp","https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/2.webp","https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/3.webp"]'::jsonb,  '["túi xách","thời trang","phụ kiện"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Da tổng hợp","origin":"Việt Nam","warranty":"6 tháng","brand":"Thời trang Elegance","model":"Túi nữ Prada"}'::jsonb,  'Túi nữ Prada 2024 của Thời trang Elegance có thiết kế thanh lịch, nhiều ngăn tiện dụng và chất liệu bền đẹp. Sản phẩm phù hợp để đi làm, dạo phố hoặc làm quà tặng cho người thân.',  'PUBLISHED',  0,  NOW(),  NOW(), 'tui-xach-nu-cao-cap-max-edition'),
@@ -54553,7 +54553,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000000f9f',  '01M9MC00000000000000000027',  '01M9BR00000000000000000009', 'Đầm tập mùa hè Max Select',  '["01M9CT0000000000000000000a"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/1.webp","https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/2.webp","https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/3.webp","https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/4.webp"]'::jsonb,  '["thể thao","co giãn","thoáng khí"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Polyester co giãn","origin":"Việt Nam","fit":"Athletic","brand":"StyleCraft","model":"Quần legging tập"}'::jsonb,  'Quần legging tập S của StyleCraft được làm từ chất liệu co giãn, thoáng khí và nhanh khô, phù hợp cho tập luyện, chạy bộ và các hoạt động ngoài trời.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dam-tap-mua-he-max-select'),
 ('01M9PR00000000000000000fa0',  '01M9MC00000000000000000030',  '01M9BR00000000000000000009', 'Áo thun tập nữ Max Select',  '["01M9CT0000000000000000000a"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/4.webp"]'::jsonb,  '["thể thao","co giãn","thoáng khí"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Polyester co giãn","origin":"Việt Nam","fit":"Athletic","brand":"StyleCraft","model":"Áo khoác thể thao"}'::jsonb,  'Áo khoác thể thao S của StyleCraft được làm từ chất liệu co giãn, thoáng khí và nhanh khô, phù hợp cho tập luyện, chạy bộ và các hoạt động ngoài trời.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-thun-tap-nu-max-select');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000000fa1',  '01M9MC0000000000000000001b',  '01M9BR00000000000000000009', 'Áo thun tập Max Premium',  '["01M9CT0000000000000000000a"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/4.webp"]'::jsonb,  '["thể thao","co giãn","thoáng khí"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Polyester co giãn","origin":"Việt Nam","fit":"Athletic","brand":"StyleCraft","model":"Áo thun tập Aorus"}'::jsonb,  'Áo thun tập Aorus M của StyleCraft được làm từ chất liệu co giãn, thoáng khí và nhanh khô, phù hợp cho tập luyện, chạy bộ và các hoạt động ngoài trời.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-thun-tap-max-premium'),
 ('01M9PR00000000000000000fa2',  '01M74HBRF5XKNWNTEXJE80S2FT',  '01M9BR00000000000000000009', 'Áo tay ngắn tập Max Premium',  '["01M9CT0000000000000000000a"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/2.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/3.webp","https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/4.webp"]'::jsonb,  '["thể thao","co giãn","thoáng khí"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Polyester co giãn","origin":"Việt Nam","fit":"Athletic","brand":"StyleCraft","model":"Áo tay ngắn tập"}'::jsonb,  'Áo tay ngắn tập M của StyleCraft được làm từ chất liệu co giãn, thoáng khí và nhanh khô, phù hợp cho tập luyện, chạy bộ và các hoạt động ngoài trời.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ao-tay-ngan-tap-max-premium'),
 ('01M9PR00000000000000000fa3',  '01M74HBRFBADRM08JWJW0RX3B7',  '01M9BR00000000000000000009', 'Đầm tập yoga Max Running',  '["01M9CT0000000000000000000a"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/1.webp","https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/2.webp","https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/3.webp","https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/4.webp"]'::jsonb,  '["thể thao","co giãn","thoáng khí"]'::jsonb,  '["01M74HBRD8EM0XZQ6RECK4VHAR"]'::jsonb,  '{"material":"Polyester co giãn","origin":"Việt Nam","fit":"Athletic","brand":"StyleCraft","model":"Đầm tập yoga"}'::jsonb,  'Đầm tập yoga của StyleCraft được làm từ chất liệu co giãn, thoáng khí và nhanh khô, phù hợp cho tập luyện, chạy bộ và các hoạt động ngoài trời.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dam-tap-yoga-max-running'),
@@ -55055,7 +55055,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000001193',  '01M74HBRF4DEBWZXB09RV8WGD1',  '01M9BR0000000000000000000e', 'Son đỏ Pro Classic',  '["01M9CT0000000000000000000f"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp","https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp","https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp"]'::jsonb,  '["trang điểm","mỹ phẩm","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"origin":"Việt Nam","finish":"Matte","skinType":"Mọi loại da","brand":"PureGlow","model":"Son đỏ"}'::jsonb,  'PureGlow Son đỏ Cao cấp của PureGlow có chất liệu mịn, lên màu chuẩn và bám tốt trong nhiều giờ. Sản phẩm phù hợp cho trang điểm hằng ngày và các dịp đặc biệt.',  'PUBLISHED',  0,  NOW(),  NOW(), 'son-do-pro-classic'),
 ('01M9PR00000000000000001194',  '01M9MC00000000000000000020',  '01M9BR0000000000000000000e', 'Sơn móng đỏ Pro Classic',  '["01M9CT0000000000000000000f"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp","https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp","https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp"]'::jsonb,  '["trang điểm","mỹ phẩm","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"origin":"Việt Nam","finish":"Matte","skinType":"Mọi loại da","brand":"PureGlow","model":"Sơn móng đỏ"}'::jsonb,  'PureGlow Sơn móng đỏ Cao cấp của PureGlow có chất liệu mịn, lên màu chuẩn và bám tốt trong nhiều giờ. Sản phẩm phù hợp cho trang điểm hằng ngày và các dịp đặc biệt.',  'PUBLISHED',  0,  NOW(),  NOW(), 'son-mong-do-pro-classic');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000001195',  '01M9MC0000000000000000002f',  '01M9BR0000000000000000000e', 'Mascara Lash Princess Plus Edition',  '["01M9CT0000000000000000000f"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp","https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp","https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp"]'::jsonb,  '["trang điểm","mỹ phẩm","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"origin":"Việt Nam","finish":"Matte","skinType":"Mọi loại da","brand":"PureGlow","model":"Mascara Lash Princess"}'::jsonb,  'PureGlow Mascara Lash Princess 2024 của PureGlow có chất liệu mịn, lên màu chuẩn và bám tốt trong nhiều giờ. Sản phẩm phù hợp cho trang điểm hằng ngày và các dịp đặc biệt.',  'PUBLISHED',  0,  NOW(),  NOW(), 'mascara-lash-princess-plus-edition'),
 ('01M9PR00000000000000001196',  '01M74HBRFAAMHTHEJ5FWA42NTH',  '01M9BR0000000000000000000e', 'Bảng phấn mắt Plus Edition',  '["01M9CT0000000000000000000f"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp","https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp","https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp"]'::jsonb,  '["trang điểm","mỹ phẩm","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"origin":"Việt Nam","finish":"Matte","skinType":"Mọi loại da","brand":"PureGlow","model":"Bảng phấn mắt"}'::jsonb,  'PureGlow Bảng phấn mắt 2024 của PureGlow có chất liệu mịn, lên màu chuẩn và bám tốt trong nhiều giờ. Sản phẩm phù hợp cho trang điểm hằng ngày và các dịp đặc biệt.',  'PUBLISHED',  0,  NOW(),  NOW(), 'bang-phan-mat-plus-edition'),
 ('01M9PR00000000000000001197',  '01M74HBRF4DEBWZXB09RV8WGD1',  '01M9BR0000000000000000000e', 'Phấn phủ Plus Edition',  '["01M9CT0000000000000000000f"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/beauty/powder-canister/1.webp","https://cdn.dummyjson.com/product-images/beauty/powder-canister/1.webp","https://cdn.dummyjson.com/product-images/beauty/powder-canister/1.webp"]'::jsonb,  '["trang điểm","mỹ phẩm","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"origin":"Việt Nam","finish":"Matte","skinType":"Mọi loại da","brand":"PureGlow","model":"Phấn phủ"}'::jsonb,  'PureGlow Phấn phủ 2024 của PureGlow có chất liệu mịn, lên màu chuẩn và bám tốt trong nhiều giờ. Sản phẩm phù hợp cho trang điểm hằng ngày và các dịp đặc biệt.',  'PUBLISHED',  0,  NOW(),  NOW(), 'phan-phu-plus-edition'),
@@ -55557,7 +55557,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000001387',  '01M74HBRF4DEBWZXB09RV8WGD1',  '01M74HBRFFJ7282MPSZS1JKVBQ', 'Nước hoa Shine Pure Luxury',  '["01M9CT00000000000000000010"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/1.webp","https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/2.webp","https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/3.webp"]'::jsonb,  '["nước hoa","cao cấp","quà tặng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"volume":"50ml","origin":"Pháp","fragranceFamily":"Floral","brand":"Thời trang Elegance","model":"Dolce Shine"}'::jsonb,  'Elegance Dolce Shine Signature của Thời trang Elegance mang hương thơm tinh tế, lưu hương lâu và thiết kế sang trọng. Sản phẩm phù hợp để sử dụng hằng ngày hoặc làm quà tặng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'nuoc-hoa-shine-pure-luxury'),
 ('01M9PR00000000000000001388',  '01M9MC0000000000000000002f',  '01M74HBRFFJ7282MPSZS1JKVBQ', 'Nước hoa Bloom Pure Luxury',  '["01M9CT00000000000000000010"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/1.webp","https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/2.webp","https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/3.webp"]'::jsonb,  '["nước hoa","cao cấp","quà tặng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"volume":"50ml","origin":"Pháp","fragranceFamily":"Floral","brand":"Thời trang Elegance","model":"Gucci Bloom"}'::jsonb,  'Elegance Gucci Bloom Signature của Thời trang Elegance mang hương thơm tinh tế, lưu hương lâu và thiết kế sang trọng. Sản phẩm phù hợp để sử dụng hằng ngày hoặc làm quà tặng.',  'PUBLISHED',  0,  NOW(),  NOW(), 'nuoc-hoa-bloom-pure-luxury');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000001389',  '01M9MC00000000000000000022',  '01M9BR0000000000000000000e', 'Dầu gội thảo mộc Pro Edition',  '["01M9CT00000000000000000011"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/1.webp","https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/2.webp","https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/3.webp"]'::jsonb,  '["chăm sóc tóc","thảo mộc","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"volume":"500ml","origin":"Việt Nam","hairType":"Mọi loại tóc","brand":"PureGlow","model":"Dầu gội thảo mộc"}'::jsonb,  'PureGlow Dầu gội thảo mộc 250ml của PureGlow giúp làm sạch da đầu, nuôi dưỡng tóc mềm mượt và giảm gãy rụng. Công thức dịu nhẹ, phù hợp sử dụng hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dau-goi-thao-moc-pro-edition'),
 ('01M9PR0000000000000000138a',  '01M9MC00000000000000000020',  '01M9BR0000000000000000000e', 'Dầu xả dưỡng Pro Edition',  '["01M9CT00000000000000000011"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/1.webp","https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/2.webp","https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/3.webp"]'::jsonb,  '["chăm sóc tóc","thảo mộc","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"volume":"500ml","origin":"Việt Nam","hairType":"Mọi loại tóc","brand":"PureGlow","model":"Dầu xả dưỡng"}'::jsonb,  'PureGlow Dầu xả dưỡng 250ml của PureGlow giúp làm sạch da đầu, nuôi dưỡng tóc mềm mượt và giảm gãy rụng. Công thức dịu nhẹ, phù hợp sử dụng hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dau-xa-duong-pro-edition'),
 ('01M9PR0000000000000000138b',  '01M74HBRF4DEBWZXB09RV8WGD1',  '01M9BR0000000000000000000e', 'Mặt nạ tóc Pro Edition',  '["01M9CT00000000000000000011"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/1.webp","https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/2.webp","https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/3.webp"]'::jsonb,  '["chăm sóc tóc","thảo mộc","chính hãng"]'::jsonb,  '["01M74HBRDAWQ2NX5NAZQF5WVQZ"]'::jsonb,  '{"volume":"500ml","origin":"Việt Nam","hairType":"Mọi loại tóc","brand":"PureGlow","model":"Mặt nạ tóc"}'::jsonb,  'PureGlow Mặt nạ tóc 250ml của PureGlow giúp làm sạch da đầu, nuôi dưỡng tóc mềm mượt và giảm gãy rụng. Công thức dịu nhẹ, phù hợp sử dụng hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'mat-na-toc-pro-edition'),
@@ -56059,7 +56059,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR0000000000000000157b',  '01M9MC0000000000000000002e',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Ghế hội nghị cao cấp Air Minimal',  '["01M74HE3N1YMG5DHG6QA6MAH0W"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/1.webp","https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/2.webp","https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/3.webp"]'::jsonb,  '["nội thất","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ tự nhiên","origin":"Việt Nam","warranty":"24 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Ghế hội nghị Saarinen"}'::jsonb,  'Zephyr Ghế hội nghị Saarinen Classic của Thiết bị gia dụng Zephyr được làm từ chất liệu cao cấp, thiết kế hiện đại và bền bỉ theo thời gian. Sản phẩm phù hợp cho phòng khách, phòng ngủ và không gian làm việc.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ghe-hoi-nghi-cao-cap-air-minimal'),
 ('01M9PR0000000000000000157c',  '01M74HBRF6TJ9HYR3WBQCAD9HV',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Bồn rửa kèm gương Air Minimal',  '["01M74HE3N1YMG5DHG6QA6MAH0W"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/1.webp","https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/2.webp","https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/3.webp"]'::jsonb,  '["nội thất","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ tự nhiên","origin":"Việt Nam","warranty":"24 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Bồn rửa gỗ kèm gương"}'::jsonb,  'Zephyr Bồn rửa gỗ kèm gương Classic của Thiết bị gia dụng Zephyr được làm từ chất liệu cao cấp, thiết kế hiện đại và bền bỉ theo thời gian. Sản phẩm phù hợp cho phòng khách, phòng ngủ và không gian làm việc.',  'PUBLISHED',  0,  NOW(),  NOW(), 'bon-rua-kem-guong-air-minimal');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR0000000000000000157d',  '01M74HBRF2PN15VS26E1HQ8RF9',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Giường ngủ cao cấp Lite Edition',  '["01M74HE3N1YMG5DHG6QA6MAH0W"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/1.webp","https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/2.webp","https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/3.webp"]'::jsonb,  '["nội thất","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ tự nhiên","origin":"Việt Nam","warranty":"24 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Giường Colombo"}'::jsonb,  'Zephyr Giường Colombo Gỗ tự nhiên của Thiết bị gia dụng Zephyr được làm từ chất liệu cao cấp, thiết kế hiện đại và bền bỉ theo thời gian. Sản phẩm phù hợp cho phòng khách, phòng ngủ và không gian làm việc.',  'PUBLISHED',  0,  NOW(),  NOW(), 'giuong-ngu-cao-cap-lite-edition'),
 ('01M9PR0000000000000000157e',  '01M9MC00000000000000000024',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Sofa cao cấp Lite Edition',  '["01M74HE3N1YMG5DHG6QA6MAH0W"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/1.webp","https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/2.webp","https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/3.webp"]'::jsonb,  '["nội thất","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ tự nhiên","origin":"Việt Nam","warranty":"24 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Sofa Colombo"}'::jsonb,  'Zephyr Sofa Colombo Gỗ tự nhiên của Thiết bị gia dụng Zephyr được làm từ chất liệu cao cấp, thiết kế hiện đại và bền bỉ theo thời gian. Sản phẩm phù hợp cho phòng khách, phòng ngủ và không gian làm việc.',  'PUBLISHED',  0,  NOW(),  NOW(), 'sofa-cao-cap-lite-edition'),
 ('01M9PR0000000000000000157f',  '01M9MC0000000000000000002e',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Bàn cạnh giường Lite Edition',  '["01M74HE3N1YMG5DHG6QA6MAH0W"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/1.webp","https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/2.webp","https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/3.webp"]'::jsonb,  '["nội thất","cao cấp","bảo hành 24 tháng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ tự nhiên","origin":"Việt Nam","warranty":"24 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Bàn cạnh giường gỗ cherry"}'::jsonb,  'Zephyr Bàn cạnh giường gỗ cherry Gỗ tự nhiên của Thiết bị gia dụng Zephyr được làm từ chất liệu cao cấp, thiết kế hiện đại và bền bỉ theo thời gian. Sản phẩm phù hợp cho phòng khách, phòng ngủ và không gian làm việc.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ban-canh-giuong-lite-edition'),
@@ -56561,7 +56561,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR0000000000000000176f',  '01M74HBRF6TJ9HYR3WBQCAD9HV',  '01M9BR00000000000000000004', 'Chậu cây Pro Minimal',  '["01M9CT0000000000000000000b"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/2.webp","https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/3.webp","https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/4.webp"]'::jsonb,  '["trang trí","nhà cửa","quà tặng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ và gốm","origin":"Việt Nam","warranty":"6 tháng","brand":"Lumina","model":"Chậu cây"}'::jsonb,  'Lumina Chậu cây Gốm của Lumina mang đến điểm nhấn tinh tế cho không gian sống. Sản phẩm được làm từ chất liệu bền đẹp, dễ phối hợp với nhiều phong cách nội thất.',  'PUBLISHED',  0,  NOW(),  NOW(), 'chau-cay-pro-minimal'),
 ('01M9PR00000000000000001770',  '01M9MC0000000000000000001c',  '01M9BR00000000000000000004', 'Đèn bàn Pro Minimal',  '["01M9CT0000000000000000000b"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"]'::jsonb,  '["trang trí","nhà cửa","quà tặng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ và gốm","origin":"Việt Nam","warranty":"6 tháng","brand":"Lumina","model":"Đèn bàn"}'::jsonb,  'Lumina Đèn bàn Gốm của Lumina mang đến điểm nhấn tinh tế cho không gian sống. Sản phẩm được làm từ chất liệu bền đẹp, dễ phối hợp với nhiều phong cách nội thất.',  'PUBLISHED',  0,  NOW(),  NOW(), 'den-ban-pro-minimal');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000001771',  '01M9MC0000000000000000002e',  '01M9BR00000000000000000004', 'Xích đu trang trí Plus Edition',  '["01M9CT0000000000000000000b"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/2.webp","https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/3.webp"]'::jsonb,  '["trang trí","nhà cửa","quà tặng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ và gốm","origin":"Việt Nam","warranty":"6 tháng","brand":"Lumina","model":"Xích đu trang trí"}'::jsonb,  'Lumina Xích đu trang trí Vải của Lumina mang đến điểm nhấn tinh tế cho không gian sống. Sản phẩm được làm từ chất liệu bền đẹp, dễ phối hợp với nhiều phong cách nội thất.',  'PUBLISHED',  0,  NOW(),  NOW(), 'xich-du-trang-tri-plus-edition'),
 ('01M9PR00000000000000001772',  '01M74HBRF2PN15VS26E1HQ8RF9',  '01M9BR00000000000000000004', 'Khung ảnh cây gia đình Plus Edition',  '["01M9CT0000000000000000000b"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp"]'::jsonb,  '["trang trí","nhà cửa","quà tặng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ và gốm","origin":"Việt Nam","warranty":"6 tháng","brand":"Lumina","model":"Khung ảnh cây gia đình"}'::jsonb,  'Lumina Khung ảnh cây gia đình Vải của Lumina mang đến điểm nhấn tinh tế cho không gian sống. Sản phẩm được làm từ chất liệu bền đẹp, dễ phối hợp với nhiều phong cách nội thất.',  'PUBLISHED',  0,  NOW(),  NOW(), 'khung-anh-cay-gia-dinh-plus-edition'),
 ('01M9PR00000000000000001773',  '01M74HBRF6TJ9HYR3WBQCAD9HV',  '01M9BR00000000000000000004', 'Cây cảnh trang trí Plus Edition',  '["01M9CT0000000000000000000b"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/2.webp","https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/3.webp"]'::jsonb,  '["trang trí","nhà cửa","quà tặng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Gỗ và gốm","origin":"Việt Nam","warranty":"6 tháng","brand":"Lumina","model":"Cây cảnh trang trí"}'::jsonb,  'Lumina Cây cảnh trang trí Vải của Lumina mang đến điểm nhấn tinh tế cho không gian sống. Sản phẩm được làm từ chất liệu bền đẹp, dễ phối hợp với nhiều phong cách nội thất.',  'PUBLISHED',  0,  NOW(),  NOW(), 'cay-canh-trang-tri-plus-edition'),
@@ -57063,7 +57063,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000001963',  '01M74HBRF91PE1A0TTXHQHVKYD',  '01M9BR00000000000000000010', 'Sữa Hữu cơ Bổ dưỡng',  '["01M9CT0000000000000000000c"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/groceries/milk/1.webp","https://cdn.dummyjson.com/product-images/groceries/milk/1.webp","https://cdn.dummyjson.com/product-images/groceries/milk/1.webp"]'::jsonb,  '["thực phẩm","tươi sạch","giao nhanh"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"origin":"Việt Nam","storage":"Bảo quản nơi khô ráo, thoáng mát","expiry":"6 tháng","brand":"GreenHarvest","model":"Sữa"}'::jsonb,  'GreenHarvest Sữa Có đường của GreenHarvest được tuyển chọn từ nguồn nguyên liệu uy tín, đảm bảo tươi ngon và an toàn. Sản phẩm phù hợp cho bữa ăn hằng ngày của gia đình.',  'PUBLISHED',  0,  NOW(),  NOW(), 'sua-huu-co-bo-duong'),
 ('01M9PR00000000000000001964',  '01M9MC0000000000000000001e',  '01M9BR00000000000000000010', 'Gạo Hữu cơ Bổ dưỡng',  '["01M9CT0000000000000000000c"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/groceries/rice/1.webp","https://cdn.dummyjson.com/product-images/groceries/rice/1.webp","https://cdn.dummyjson.com/product-images/groceries/rice/1.webp"]'::jsonb,  '["thực phẩm","tươi sạch","giao nhanh"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"origin":"Việt Nam","storage":"Bảo quản nơi khô ráo, thoáng mát","expiry":"6 tháng","brand":"GreenHarvest","model":"Gạo"}'::jsonb,  'GreenHarvest Gạo Cao cấp của GreenHarvest được tuyển chọn từ nguồn nguyên liệu uy tín, đảm bảo tươi ngon và an toàn. Sản phẩm phù hợp cho bữa ăn hằng ngày của gia đình.',  'PUBLISHED',  0,  NOW(),  NOW(), 'gao-huu-co-bo-duong');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000001965',  '01M9MC00000000000000000032',  '01M9BR00000000000000000010', 'Dâu tây Hữu cơ Bổ dưỡng',  '["01M9CT0000000000000000000c"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/groceries/strawberry/1.webp","https://cdn.dummyjson.com/product-images/groceries/strawberry/1.webp","https://cdn.dummyjson.com/product-images/groceries/strawberry/1.webp"]'::jsonb,  '["thực phẩm","tươi sạch","giao nhanh"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"origin":"Việt Nam","storage":"Bảo quản nơi khô ráo, thoáng mát","expiry":"6 tháng","brand":"GreenHarvest","model":"Dâu tây"}'::jsonb,  'GreenHarvest Dâu tây Tươi sạch của GreenHarvest được tuyển chọn từ nguồn nguyên liệu uy tín, đảm bảo tươi ngon và an toàn. Sản phẩm phù hợp cho bữa ăn hằng ngày của gia đình.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dau-tay-huu-co-bo-duong'),
 ('01M9PR00000000000000001966',  '01M74HBRF3P4THT7Q0F5E2MV65',  '01M9BR00000000000000000010', 'Ớt chuông xanh Hữu cơ Bổ dưỡng',  '["01M9CT0000000000000000000c"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/groceries/green-bell-pepper/1.webp","https://cdn.dummyjson.com/product-images/groceries/green-bell-pepper/1.webp","https://cdn.dummyjson.com/product-images/groceries/green-bell-pepper/1.webp"]'::jsonb,  '["thực phẩm","tươi sạch","giao nhanh"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"origin":"Việt Nam","storage":"Bảo quản nơi khô ráo, thoáng mát","expiry":"6 tháng","brand":"GreenHarvest","model":"Ớt chuông xanh"}'::jsonb,  'GreenHarvest Ớt chuông xanh Tươi sạch của GreenHarvest được tuyển chọn từ nguồn nguyên liệu uy tín, đảm bảo tươi ngon và an toàn. Sản phẩm phù hợp cho bữa ăn hằng ngày của gia đình.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ot-chuong-xanh-huu-co-bo-duong'),
 ('01M9PR00000000000000001967',  '01M74HBRF91PE1A0TTXHQHVKYD',  '01M9BR00000000000000000010', 'Hành đỏ Hữu cơ Bổ dưỡng',  '["01M9CT0000000000000000000c"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/groceries/red-onions/1.webp","https://cdn.dummyjson.com/product-images/groceries/red-onions/1.webp","https://cdn.dummyjson.com/product-images/groceries/red-onions/1.webp"]'::jsonb,  '["thực phẩm","tươi sạch","giao nhanh"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"origin":"Việt Nam","storage":"Bảo quản nơi khô ráo, thoáng mát","expiry":"6 tháng","brand":"GreenHarvest","model":"Hành đỏ"}'::jsonb,  'GreenHarvest Hành đỏ Tươi sạch của GreenHarvest được tuyển chọn từ nguồn nguyên liệu uy tín, đảm bảo tươi ngon và an toàn. Sản phẩm phù hợp cho bữa ăn hằng ngày của gia đình.',  'PUBLISHED',  0,  NOW(),  NOW(), 'hanh-do-huu-co-bo-duong'),
@@ -57565,7 +57565,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000001b57',  '01M9MC0000000000000000001f',  '01M74HBRFE5AJ237DT9WZ3YKHZ', 'Sữa tươi Đặc biệt Fresh',  '["01M9CT0000000000000000000d"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/groceries/milk/1.webp","https://cdn.dummyjson.com/product-images/groceries/milk/1.webp","https://cdn.dummyjson.com/product-images/groceries/milk/1.webp"]'::jsonb,  '["đồ uống","giải khát","giao nhanh"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"volume":"500ml","origin":"Việt Nam","storage":"Bảo quản nơi khô ráo","brand":"Dược phẩm BioVital","model":"Sữa"}'::jsonb,  'BioVital Sữa Chai 1L của Dược phẩm BioVital mang lại cảm giác sảng khoái, hương vị tự nhiên và tiện lợi khi sử dụng. Sản phẩm phù hợp cho gia đình, văn phòng và các buổi tụ họp.',  'PUBLISHED',  0,  NOW(),  NOW(), 'sua-tuoi-dac-biet-fresh'),
 ('01M9PR00000000000000001b58',  '01M9MC0000000000000000001e',  '01M74HBRFE5AJ237DT9WZ3YKHZ', 'Cà phê rang xay Đặc biệt Fresh',  '["01M9CT0000000000000000000d"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/groceries/nescafe-coffee/1.webp","https://cdn.dummyjson.com/product-images/groceries/nescafe-coffee/1.webp","https://cdn.dummyjson.com/product-images/groceries/nescafe-coffee/1.webp"]'::jsonb,  '["đồ uống","giải khát","giao nhanh"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"volume":"500ml","origin":"Việt Nam","storage":"Bảo quản nơi khô ráo","brand":"Dược phẩm BioVital","model":"Cà phê Nescafe"}'::jsonb,  'BioVital Cà phê Nescafe Hộp 50 gói của Dược phẩm BioVital mang lại cảm giác sảng khoái, hương vị tự nhiên và tiện lợi khi sử dụng. Sản phẩm phù hợp cho gia đình, văn phòng và các buổi tụ họp.',  'PUBLISHED',  0,  NOW(),  NOW(), 'ca-phe-rang-xay-dac-biet-fresh');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000001b59',  '01M9MC0000000000000000001d',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Spatula gỗ Cao cấp Premium',  '["01M9CT0000000000000000000e"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/kitchen-accessories/bamboo-spatula/1.webp","https://cdn.dummyjson.com/product-images/kitchen-accessories/bamboo-spatula/1.webp","https://cdn.dummyjson.com/product-images/kitchen-accessories/bamboo-spatula/1.webp"]'::jsonb,  '["nhà bếp","dụng cụ","chính hãng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Inox và gỗ","origin":"Việt Nam","warranty":"6 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Spatula tre"}'::jsonb,  'Zephyr Spatula tre Cao cấp của Thiết bị gia dụng Zephyr được làm từ chất liệu an toàn, dễ vệ sinh và bền bỉ. Sản phẩm giúp việc nấu nướng và chuẩn bị bữa ăn trở nên thuận tiện hơn.',  'PUBLISHED',  0,  NOW(),  NOW(), 'spatula-go-cao-cap-premium'),
 ('01M9PR00000000000000001b5a',  '01M74HBRF91PE1A0TTXHQHVKYD',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Thớt Cao cấp Premium',  '["01M9CT0000000000000000000e"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/kitchen-accessories/chopping-board/1.webp","https://cdn.dummyjson.com/product-images/kitchen-accessories/chopping-board/1.webp","https://cdn.dummyjson.com/product-images/kitchen-accessories/chopping-board/1.webp"]'::jsonb,  '["nhà bếp","dụng cụ","chính hãng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Inox và gỗ","origin":"Việt Nam","warranty":"6 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Thớt"}'::jsonb,  'Zephyr Thớt Cao cấp của Thiết bị gia dụng Zephyr được làm từ chất liệu an toàn, dễ vệ sinh và bền bỉ. Sản phẩm giúp việc nấu nướng và chuẩn bị bữa ăn trở nên thuận tiện hơn.',  'PUBLISHED',  0,  NOW(),  NOW(), 'thot-cao-cap-premium'),
 ('01M9PR00000000000000001b5b',  '01M9MC00000000000000000025',  '01M74HBRFN9VFJ0HCEKVD3XS4W', 'Dao Cao cấp Premium',  '["01M9CT0000000000000000000e"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/kitchen-accessories/knife/1.webp","https://cdn.dummyjson.com/product-images/kitchen-accessories/knife/1.webp","https://cdn.dummyjson.com/product-images/kitchen-accessories/knife/1.webp"]'::jsonb,  '["nhà bếp","dụng cụ","chính hãng"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Inox và gỗ","origin":"Việt Nam","warranty":"6 tháng","brand":"Thiết bị gia dụng Zephyr","model":"Dao"}'::jsonb,  'Zephyr Dao Cao cấp của Thiết bị gia dụng Zephyr được làm từ chất liệu an toàn, dễ vệ sinh và bền bỉ. Sản phẩm giúp việc nấu nướng và chuẩn bị bữa ăn trở nên thuận tiện hơn.',  'PUBLISHED',  0,  NOW(),  NOW(), 'dao-cao-cap-premium'),
@@ -58067,7 +58067,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000001d4b',  '01M74HBRF6TJ9HYR3WBQCAD9HV',  '01M9BR00000000000000000004', 'Đèn cảm ứng Air Dimmable',  '["01M74HE3N6JBESAW2BKYA16FN9"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"]'::jsonb,  '["nhà thông minh","chiếu sáng","điều khiển giọng nói"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"voltage":"220V","connectivity":"Wi-Fi, Bluetooth","warranty":"12 tháng","brand":"Lumina","model":"Đèn cảm ứng"}'::jsonb,  'Đèn cảm ứng RGB của Lumina giúp điều khiển ánh sáng linh hoạt qua ứng dụng hoặc giọng nói. Thiết kế hiện đại, tiết kiệm điện và phù hợp với nhiều không gian sống.',  'PUBLISHED',  0,  NOW(),  NOW(), 'den-cam-ung-air-dimmable'),
 ('01M9PR00000000000000001d4c',  '01M9MC0000000000000000001c',  '01M9BR00000000000000000004', 'Đèn RGB Air Dimmable',  '["01M74HE3N6JBESAW2BKYA16FN9"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"]'::jsonb,  '["nhà thông minh","chiếu sáng","điều khiển giọng nói"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"voltage":"220V","connectivity":"Wi-Fi, Bluetooth","warranty":"12 tháng","brand":"Lumina","model":"Đèn RGB"}'::jsonb,  'Đèn RGB của Lumina giúp điều khiển ánh sáng linh hoạt qua ứng dụng hoặc giọng nói. Thiết kế hiện đại, tiết kiệm điện và phù hợp với nhiều không gian sống.',  'PUBLISHED',  0,  NOW(),  NOW(), 'den-rgb-air-dimmable');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000001d4d',  '01M74HBREYHVRKRQRRFATMWBRG',  '01M9BR00000000000000000004', 'Đèn bàn thông minh Lite Edition',  '["01M74HE3N6JBESAW2BKYA16FN9"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"]'::jsonb,  '["nhà thông minh","chiếu sáng","điều khiển giọng nói"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"voltage":"220V","connectivity":"Wi-Fi, Bluetooth","warranty":"12 tháng","brand":"Lumina","model":"Đèn bàn thông minh"}'::jsonb,  'Đèn bàn thông minh Cảm ứng của Lumina giúp điều khiển ánh sáng linh hoạt qua ứng dụng hoặc giọng nói. Thiết kế hiện đại, tiết kiệm điện và phù hợp với nhiều không gian sống.',  'PUBLISHED',  0,  NOW(),  NOW(), 'den-ban-thong-minh-lite-edition'),
 ('01M9PR00000000000000001d4e',  '01M9MC00000000000000000026',  '01M9BR00000000000000000004', 'Đèn ngủ thông minh Lite Edition',  '["01M74HE3N6JBESAW2BKYA16FN9"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"]'::jsonb,  '["nhà thông minh","chiếu sáng","điều khiển giọng nói"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"voltage":"220V","connectivity":"Wi-Fi, Bluetooth","warranty":"12 tháng","brand":"Lumina","model":"Đèn ngủ thông minh"}'::jsonb,  'Đèn ngủ thông minh Cảm ứng của Lumina giúp điều khiển ánh sáng linh hoạt qua ứng dụng hoặc giọng nói. Thiết kế hiện đại, tiết kiệm điện và phù hợp với nhiều không gian sống.',  'PUBLISHED',  0,  NOW(),  NOW(), 'den-ngu-thong-minh-lite-edition'),
 ('01M9PR00000000000000001d4f',  '01M74HBRF6TJ9HYR3WBQCAD9HV',  '01M9BR00000000000000000004', 'Đèn LED thông minh Lite Edition',  '["01M74HE3N6JBESAW2BKYA16FN9"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp","https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"]'::jsonb,  '["nhà thông minh","chiếu sáng","điều khiển giọng nói"]'::jsonb,  '["01M74HBRD7PZVEA5VR3H1SM3N4"]'::jsonb,  '{"voltage":"220V","connectivity":"Wi-Fi, Bluetooth","warranty":"12 tháng","brand":"Lumina","model":"Đèn LED thông minh"}'::jsonb,  'Đèn LED thông minh Cảm ứng của Lumina giúp điều khiển ánh sáng linh hoạt qua ứng dụng hoặc giọng nói. Thiết kế hiện đại, tiết kiệm điện và phù hợp với nhiều không gian sống.',  'PUBLISHED',  0,  NOW(),  NOW(), 'den-led-thong-minh-lite-edition'),
@@ -58569,7 +58569,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000001f3f',  '01M9MC00000000000000000030',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Bóng chày Plus Signature',  '["01M9CT00000000000000000012"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/baseball-ball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/baseball-ball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/baseball-ball/1.webp"]'::jsonb,  '["thể thao","chính hãng","bền bỉ"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và composite","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Bóng chày"}'::jsonb,  'FitLife Bóng chày Bộ 6 của Dụng cụ thể thao FitLife được làm từ chất liệu bền bỉ, phù hợp cho tập luyện và thi đấu. Sản phẩm có độ bám tốt, dễ sử dụng và đáp ứng nhu cầu thể thao hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'bong-chay-plus-signature'),
 ('01M9PR00000000000000001f40',  '01M74HBRFBADRM08JWJW0RX3B7',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Bóng cricket Plus Signature',  '["01M9CT00000000000000000012"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/cricket-ball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/cricket-ball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/cricket-ball/1.webp"]'::jsonb,  '["thể thao","chính hãng","bền bỉ"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và composite","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Bóng cricket"}'::jsonb,  'FitLife Bóng cricket Bộ 6 của Dụng cụ thể thao FitLife được làm từ chất liệu bền bỉ, phù hợp cho tập luyện và thi đấu. Sản phẩm có độ bám tốt, dễ sử dụng và đáp ứng nhu cầu thể thao hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'bong-cricket-plus-signature');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000001f41',  '01M74HBRF5XKNWNTEXJE80S2FT',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Mũ bảo hiểm cricket Plus Signature',  '["01M9CT00000000000000000012"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/2.webp","https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/3.webp","https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/4.webp"]'::jsonb,  '["thể thao","chính hãng","bền bỉ"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và composite","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Mũ bảo hiểm cricket"}'::jsonb,  'FitLife Mũ bảo hiểm cricket Bộ 6 của Dụng cụ thể thao FitLife được làm từ chất liệu bền bỉ, phù hợp cho tập luyện và thi đấu. Sản phẩm có độ bám tốt, dễ sử dụng và đáp ứng nhu cầu thể thao hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'mu-bao-hiem-cricket-plus-signature'),
 ('01M9PR00000000000000001f42',  '01M9MC00000000000000000027',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Cọc cricket Plus Signature',  '["01M9CT00000000000000000012"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/cricket-wicket/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/cricket-wicket/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/cricket-wicket/1.webp"]'::jsonb,  '["thể thao","chính hãng","bền bỉ"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và composite","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Cọc cricket"}'::jsonb,  'FitLife Cọc cricket Bộ 6 của Dụng cụ thể thao FitLife được làm từ chất liệu bền bỉ, phù hợp cho tập luyện và thi đấu. Sản phẩm có độ bám tốt, dễ sử dụng và đáp ứng nhu cầu thể thao hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'coc-cricket-plus-signature'),
 ('01M9PR00000000000000001f43',  '01M9MC00000000000000000030',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Gậy golf sắt Plus Signature',  '["01M9CT00000000000000000012"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/iron-golf/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/iron-golf/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/iron-golf/1.webp"]'::jsonb,  '["thể thao","chính hãng","bền bỉ"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và composite","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Gậy golf sắt"}'::jsonb,  'FitLife Gậy golf sắt Bộ 6 của Dụng cụ thể thao FitLife được làm từ chất liệu bền bỉ, phù hợp cho tập luyện và thi đấu. Sản phẩm có độ bám tốt, dễ sử dụng và đáp ứng nhu cầu thể thao hằng ngày.',  'PUBLISHED',  0,  NOW(),  NOW(), 'gay-golf-sat-plus-signature'),
@@ -59071,7 +59071,7 @@ INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, ima
 ('01M9PR00000000000000002133',  '01M9MC00000000000000000029',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Bóng tennis dã ngoại Plus Select',  '["01M9CT00000000000000000014"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/tennis-ball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/tennis-ball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/tennis-ball/1.webp"]'::jsonb,  '["dã ngoại","thể thao","ngoài trời"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và vải bền","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Bóng tennis dã ngoại"}'::jsonb,  'FitLife Bóng tennis dã ngoại Mini của Dụng cụ thể thao FitLife là lựa chọn phù hợp cho các chuyến dã ngoại, cắm trại và hoạt động ngoài trời. Sản phẩm gọn nhẹ, bền bỉ và dễ mang theo.',  'PUBLISHED',  0,  NOW(),  NOW(), 'bong-tennis-da-ngoai-plus-select'),
 ('01M9PR00000000000000002134',  '01M74HBRFBADRM08JWJW0RX3B7',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Cầu lông dã ngoại Plus Select',  '["01M9CT00000000000000000014"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/feather-shuttlecock/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/feather-shuttlecock/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/feather-shuttlecock/1.webp"]'::jsonb,  '["dã ngoại","thể thao","ngoài trời"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và vải bền","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Cầu lông dã ngoại"}'::jsonb,  'FitLife Cầu lông dã ngoại Mini của Dụng cụ thể thao FitLife là lựa chọn phù hợp cho các chuyến dã ngoại, cắm trại và hoạt động ngoài trời. Sản phẩm gọn nhẹ, bền bỉ và dễ mang theo.',  'PUBLISHED',  0,  NOW(),  NOW(), 'cau-long-da-ngoai-plus-select');
 
-INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, ai_description, status, version, created_at, updated_at, slug) VALUES
+INSERT INTO products (product_id, merchant_id, brand_id, name, category_ids, image_list, tags, collection_ids, attributes, description, status, version, created_at, updated_at, slug) VALUES
 ('01M9PR00000000000000002135',  '01M9MC00000000000000000027',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Bóng dã ngoại Plus Premium',  '["01M9CT00000000000000000014"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/basketball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/basketball/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/basketball/1.webp"]'::jsonb,  '["dã ngoại","thể thao","ngoài trời"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và vải bền","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Bóng dã ngoại"}'::jsonb,  'FitLife Bóng dã ngoại Pro của Dụng cụ thể thao FitLife là lựa chọn phù hợp cho các chuyến dã ngoại, cắm trại và hoạt động ngoài trời. Sản phẩm gọn nhẹ, bền bỉ và dễ mang theo.',  'PUBLISHED',  0,  NOW(),  NOW(), 'bong-da-ngoai-plus-premium'),
 ('01M9PR00000000000000002136',  '01M9MC00000000000000000030',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Bóng đá dã ngoại Plus Premium',  '["01M9CT00000000000000000014"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/football/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/football/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/football/1.webp"]'::jsonb,  '["dã ngoại","thể thao","ngoài trời"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và vải bền","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Bóng đá dã ngoại"}'::jsonb,  'FitLife Bóng đá dã ngoại Pro của Dụng cụ thể thao FitLife là lựa chọn phù hợp cho các chuyến dã ngoại, cắm trại và hoạt động ngoài trời. Sản phẩm gọn nhẹ, bền bỉ và dễ mang theo.',  'PUBLISHED',  0,  NOW(),  NOW(), 'bong-da-ngoai-plus-premium'),
 ('01M9PR00000000000000002137',  '01M9MC00000000000000000029',  '01M74HBRFGYB52VHG4F4ZCVFSP', 'Vợt dã ngoại Plus Premium',  '["01M9CT00000000000000000014"]'::jsonb,  '["https://cdn.dummyjson.com/product-images/sports-accessories/tennis-racket/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/tennis-racket/1.webp","https://cdn.dummyjson.com/product-images/sports-accessories/tennis-racket/1.webp"]'::jsonb,  '["dã ngoại","thể thao","ngoài trời"]'::jsonb,  '["01M74HBRD94PS4JKKC7TJ8NG9N"]'::jsonb,  '{"material":"Cao su và vải bền","origin":"Việt Nam","warranty":"6 tháng","brand":"Dụng cụ thể thao FitLife","model":"Vợt dã ngoại"}'::jsonb,  'FitLife Vợt dã ngoại Pro của Dụng cụ thể thao FitLife là lựa chọn phù hợp cho các chuyến dã ngoại, cắm trại và hoạt động ngoài trời. Sản phẩm gọn nhẹ, bền bỉ và dễ mang theo.',  'PUBLISHED',  0,  NOW(),  NOW(), 'vot-da-ngoai-plus-premium'),
@@ -105994,7 +105994,7 @@ UPDATE product_variants v
 -- Rich product descriptions for the demo catalog.
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M74HBRH248127N8J2YF1G0YK', 'MÔ TẢ SẢN PHẨM
 
@@ -113221,7 +113221,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR0000000000000000048f', 'MÔ TẢ SẢN PHẨM
 
@@ -120466,7 +120466,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000154', 'MÔ TẢ SẢN PHẨM
 
@@ -127688,7 +127688,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000f31', 'MÔ TẢ SẢN PHẨM
 
@@ -134906,7 +134906,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000891', 'MÔ TẢ SẢN PHẨM
 
@@ -142131,7 +142131,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M74HBSD3PF575ZVS4XJMKFAV', 'MÔ TẢ SẢN PHẨM
 
@@ -149272,7 +149272,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M74HBRHQ2FQJPHQ4EH9SFQPJ', 'MÔ TẢ SẢN PHẨM
 
@@ -156429,7 +156429,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M74HBRQJQWR94J52KX5HK0E3', 'MÔ TẢ SẢN PHẨM
 
@@ -163601,7 +163601,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M74HBRXBDJR195ZDX7R3G2ME', 'MÔ TẢ SẢN PHẨM
 
@@ -170779,7 +170779,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M74HBS2508AA03XY91QCAZT9', 'MÔ TẢ SẢN PHẨM
 
@@ -177962,7 +177962,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000001c5', 'MÔ TẢ SẢN PHẨM
 
@@ -185107,7 +185107,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M74HBSEMX9R09667Q7DEQV96', 'MÔ TẢ SẢN PHẨM
 
@@ -192154,7 +192154,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000002ee', 'MÔ TẢ SẢN PHẨM
 
@@ -199363,7 +199363,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000552', 'MÔ TẢ SẢN PHẨM
 
@@ -206591,7 +206591,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000607', 'MÔ TẢ SẢN PHẨM
 
@@ -213815,7 +213815,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000006b9', 'MÔ TẢ SẢN PHẨM
 
@@ -221038,7 +221038,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000775', 'MÔ TẢ SẢN PHẨM
 
@@ -228262,7 +228262,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000851', 'MÔ TẢ SẢN PHẨM
 
@@ -235589,7 +235589,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR0000000000000000093d', 'MÔ TẢ SẢN PHẨM
 
@@ -242995,7 +242995,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000a44', 'MÔ TẢ SẢN PHẨM
 
@@ -250401,7 +250401,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000b51', 'MÔ TẢ SẢN PHẨM
 
@@ -257654,7 +257654,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000c21', 'MÔ TẢ SẢN PHẨM
 
@@ -264869,7 +264869,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000fe5', 'MÔ TẢ SẢN PHẨM
 
@@ -272046,7 +272046,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000d7f', 'MÔ TẢ SẢN PHẨM
 
@@ -279156,7 +279156,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000f49', 'MÔ TẢ SẢN PHẨM
 
@@ -286254,7 +286254,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000000fd5', 'MÔ TẢ SẢN PHẨM
 
@@ -293372,7 +293372,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001dda', 'MÔ TẢ SẢN PHẨM
 
@@ -300401,7 +300401,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000010ed', 'MÔ TẢ SẢN PHẨM
 
@@ -307483,7 +307483,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR0000000000000000118a', 'MÔ TẢ SẢN PHẨM
 
@@ -314684,7 +314684,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001254', 'MÔ TẢ SẢN PHẨM
 
@@ -321809,7 +321809,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR0000000000000000130b', 'MÔ TẢ SẢN PHẨM
 
@@ -328820,7 +328820,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000013e0', 'MÔ TẢ SẢN PHẨM
 
@@ -335934,7 +335934,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000014a7', 'MÔ TẢ SẢN PHẨM
 
@@ -343140,7 +343140,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001580', 'MÔ TẢ SẢN PHẨM
 
@@ -350356,7 +350356,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001718', 'MÔ TẢ SẢN PHẨM
 
@@ -357579,7 +357579,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000016da', 'MÔ TẢ SẢN PHẨM
 
@@ -364806,7 +364806,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR0000000000000000177b', 'MÔ TẢ SẢN PHẨM
 
@@ -372037,7 +372037,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR0000000000000000182f', 'MÔ TẢ SẢN PHẨM
 
@@ -379259,7 +379259,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001d83', 'MÔ TẢ SẢN PHẨM
 
@@ -386496,7 +386496,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR000000000000000019b4', 'MÔ TẢ SẢN PHẨM
 
@@ -393708,7 +393708,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001a72', 'MÔ TẢ SẢN PHẨM
 
@@ -400719,7 +400719,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001b37', 'MÔ TẢ SẢN PHẨM
 
@@ -407927,7 +407927,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001bdf', 'MÔ TẢ SẢN PHẨM
 
@@ -415164,7 +415164,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001da7', 'MÔ TẢ SẢN PHẨM
 
@@ -422567,7 +422567,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001d58', 'MÔ TẢ SẢN PHẨM
 
@@ -429813,7 +429813,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001f03', 'MÔ TẢ SẢN PHẨM
 
@@ -437019,7 +437019,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000001fb8', 'MÔ TẢ SẢN PHẨM
 
@@ -444225,7 +444225,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000002086', 'MÔ TẢ SẢN PHẨM
 
@@ -451431,7 +451431,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000002194', 'MÔ TẢ SẢN PHẨM
 
@@ -458637,7 +458637,7 @@ LƯU Ý TRƯỚC KHI NHẬN HÀNG
 WHERE p.product_id = v.product_id;
 
 UPDATE products AS p
-SET ai_description = v.description
+SET description = v.description
 FROM (VALUES
 ('01M9PR00000000000000002254', 'MÔ TẢ SẢN PHẨM
 
@@ -465914,7 +465914,7 @@ descs AS (
   LEFT JOIN brands b ON b.brand_id = p.brand_id
   JOIN prod_root r ON r.product_id = p.product_id
 )
-UPDATE products p SET ai_description = d.description
+UPDATE products p SET description = d.description
   FROM descs d WHERE p.product_id = d.product_id;
 
 -- 6) Rebuild review titles, content and seller replies from the current product and merchant.
@@ -465981,25 +465981,25 @@ WHERE created_at > now();
 
 -- Catalog owns product translations. Create them here so the description
 -- backfill below sees a complete catalog dataset.
-INSERT INTO product_translations (product_id, locale, name, ai_description, created_at, updated_at)
-SELECT p.product_id, 'en-US', p.name, p.ai_description, NOW(), NOW()
+INSERT INTO product_translations (product_id, locale, name, description, created_at, updated_at)
+SELECT p.product_id, 'en-US', p.name, p.description, NOW(), NOW()
   FROM products p
  WHERE p.status = 'PUBLISHED'
  ORDER BY md5(p.product_id)
  LIMIT 1000
 ON CONFLICT (product_id, locale) DO NOTHING;
 
--- Demo products only had ai_description. Copy it into the customer-facing
+-- Demo products only had description. Copy it into the customer-facing
 -- description column so the storefront does not need an AI-description fallback.
 UPDATE products
-   SET description = ai_description
+   SET description = description
  WHERE description IS NULL
-   AND ai_description IS NOT NULL;
+   AND description IS NOT NULL;
 
 UPDATE product_translations
-   SET description = ai_description
+   SET description = description
  WHERE description IS NULL
-   AND ai_description IS NOT NULL;
+   AND description IS NOT NULL;
 
 INSERT INTO attribute_templates
     (template_id, category_id, attributes, created_at, updated_at, version)
@@ -466110,9 +466110,9 @@ UPDATE product_translations
    SET description = regexp_replace(description, '^[[:space:]]*MÔ TẢ SẢN PHẨM[[:space:]]+', '', 'i')
  WHERE description ~* '^[[:space:]]*MÔ TẢ SẢN PHẨM[[:space:]]+';
 
--- ai_description is legacy and no longer used by the application.
-ALTER TABLE product_translations DROP COLUMN IF EXISTS ai_description;
-ALTER TABLE products DROP COLUMN IF EXISTS ai_description;
+-- description is legacy and no longer used by the application.
+ALTER TABLE product_translations DROP COLUMN IF EXISTS description;
+ALTER TABLE products DROP COLUMN IF EXISTS description;
 
 -- Commission is now a single platform-wide setting in catalog_settings.
 -- Merchant rows no longer carry their own rate; settlements read the platform
