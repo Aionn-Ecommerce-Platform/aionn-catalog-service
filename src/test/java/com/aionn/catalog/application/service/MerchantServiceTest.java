@@ -13,6 +13,7 @@ import com.aionn.catalog.application.port.out.merchant.MerchantPersistencePort;
 import com.aionn.catalog.domain.exception.CatalogErrorCode;
 import com.aionn.catalog.domain.exception.CatalogException;
 import com.aionn.catalog.domain.model.Merchant;
+import com.aionn.catalog.domain.valueobject.MerchantStatus;
 import com.aionn.sharedkernel.application.port.EventPublisher;
 import com.aionn.contracts.port.identity.AddressLookupPort;
 import com.aionn.contracts.port.identity.KycVerificationPort;
@@ -146,6 +147,37 @@ class MerchantServiceTest {
         }
 
         @Test
+        void updateProfileKeepsPendingMerchantPendingUntilAdminActivates() {
+                Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
+                                "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
+                                "+84912345678", FIXED.instant(), FIXED);
+                merchant.pullEvents();
+                when(merchantPersistencePort.findById("m-1")).thenReturn(Optional.of(merchant));
+                when(merchantPersistencePort.save(merchant)).thenReturn(merchant);
+
+                Merchant result = merchantService.updateProfile(new UpdateMerchantProfileCommand(
+                                "m-1", "owner-1", "Acme Pro", "logo.png", "desc", null));
+
+                assertThat(result.getStatus()).isEqualTo(MerchantStatus.PENDING);
+                verify(metricsPort, never()).merchantLifecycle("activated");
+        }
+
+        @Test
+        void activatePromotesPendingMerchantWhenOnboardingComplete() {
+                Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
+                                "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
+                                "+84912345678", FIXED.instant(), FIXED);
+                merchant.pullEvents();
+                when(merchantPersistencePort.findById("m-1")).thenReturn(Optional.of(merchant));
+                when(merchantPersistencePort.save(merchant)).thenReturn(merchant);
+
+                Merchant result = merchantService.activate(
+                                new ActivateMerchantCommand("m-1", "admin-1", "go live"));
+
+                assertThat(result.getStatus()).isEqualTo(MerchantStatus.ACTIVE);
+        }
+
+        @Test
         void updateProfileThrowsWhenNotOwner() {
                 Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
                                 "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
@@ -164,7 +196,7 @@ class MerchantServiceTest {
                 Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
                                 "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
                                 "+84912345678", FIXED.instant(), FIXED);
-                merchant.updateProfile("Acme", null, null, null, null, FIXED);
+                merchant.activate("admin-1", "onboarded", FIXED);
                 merchant.pullEvents();
                 when(merchantPersistencePort.findById("m-1")).thenReturn(Optional.of(merchant));
                 when(orderQueryPort.hasOpenOrdersForMerchant("m-1")).thenReturn(true);
@@ -190,7 +222,7 @@ class MerchantServiceTest {
                 Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
                                 "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
                                 "+84912345678", FIXED.instant(), FIXED);
-                merchant.updateProfile("Acme", "logo", "desc", null, null, FIXED);
+                merchant.activate("admin-1", "onboarded", FIXED);
                 merchant.pullEvents();
                 when(merchantPersistencePort.findById("m-1")).thenReturn(Optional.of(merchant));
                 when(merchantPersistencePort.save(merchant)).thenReturn(merchant);
@@ -208,7 +240,7 @@ class MerchantServiceTest {
                 Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
                                 "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
                                 "+84912345678", FIXED.instant(), FIXED);
-                merchant.updateProfile("Acme", "logo", "desc", null, null, FIXED);
+                merchant.activate("admin-1", "onboarded", FIXED);
                 merchant.suspend("admin-1", "violation", FIXED);
                 merchant.pullEvents();
                 when(merchantPersistencePort.findById("m-1")).thenReturn(Optional.of(merchant));
@@ -242,7 +274,7 @@ class MerchantServiceTest {
                 Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
                                 "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
                                 "+84912345678", FIXED.instant(), FIXED);
-                merchant.updateProfile("Acme", null, null, null, null, FIXED);
+                merchant.activate("admin-1", "onboarded", FIXED);
                 merchant.pullEvents();
                 when(merchantPersistencePort.findById("m-1")).thenReturn(Optional.of(merchant));
                 when(orderQueryPort.hasOpenOrdersForMerchant("m-1")).thenReturn(false);
@@ -260,7 +292,7 @@ class MerchantServiceTest {
                 Merchant merchant = Merchant.register("m-1", "owner-1", "Acme", null,
                                 "01", "Ha Noi", "INDIVIDUAL", null, "12 Test Street",
                                 "+84912345678", FIXED.instant(), FIXED);
-                merchant.updateProfile("Acme", null, null, null, null, FIXED);
+                merchant.activate("admin-1", "onboarded", FIXED);
                 merchant.pullEvents();
                 when(merchantPersistencePort.findById("m-1")).thenReturn(Optional.of(merchant));
                 when(orderQueryPort.hasOpenOrdersForMerchant("m-1")).thenReturn(false);

@@ -1,5 +1,6 @@
 package com.aionn.catalog.domain.model;
 
+import com.aionn.catalog.domain.event.MerchantEvents;
 import com.aionn.catalog.domain.exception.CatalogErrorCode;
 import com.aionn.catalog.domain.exception.CatalogException;
 import com.aionn.catalog.domain.valueobject.MerchantStatus;
@@ -26,7 +27,7 @@ class MerchantTest {
     }
 
     @Test
-    void updateProfilePromotesPendingToActive() {
+    void updateProfileDoesNotActivatePendingMerchant() {
         Merchant merchant = Merchant.register(MERCHANT_ID, OWNER_ID, "Acme", FIXED);
         merchant.pullEvents();
 
@@ -35,8 +36,24 @@ class MerchantTest {
         assertThat(merchant.getName()).isEqualTo("Acme Pro");
         assertThat(merchant.getProvinceCode()).isEqualTo("01");
         assertThat(merchant.getProvinceName()).isEqualTo("Ha Noi");
+        assertThat(merchant.getStatus()).isEqualTo(MerchantStatus.PENDING);
+        assertThat(merchant.pullEvents())
+                .hasSize(1)
+                .first()
+                .extracting(e -> e.payload())
+                .isInstanceOf(MerchantEvents.MerchantProfileUpdated.class);
+    }
+
+    @Test
+    void updateProfileLeavesActiveAndSuspendedStatusUnchanged() {
+        Merchant merchant = Merchant.register(MERCHANT_ID, OWNER_ID, "Acme", FIXED);
+        merchant.activate("admin-1", "onboarded", FIXED);
+        merchant.updateProfile("Acme Pro", null, null, null, null, FIXED);
         assertThat(merchant.getStatus()).isEqualTo(MerchantStatus.ACTIVE);
-        assertThat(merchant.pullEvents()).hasSize(1);
+
+        merchant.suspend("admin-1", "policy", FIXED);
+        merchant.updateProfile("Acme Pro 2", null, null, null, null, FIXED);
+        assertThat(merchant.getStatus()).isEqualTo(MerchantStatus.SUSPENDED);
     }
 
     @Test
@@ -52,7 +69,7 @@ class MerchantTest {
     @Test
     void suspendTransitionsActiveMerchantToSuspended() {
         Merchant merchant = Merchant.register(MERCHANT_ID, OWNER_ID, "Acme", FIXED);
-        merchant.updateProfile("Acme Pro", null, null, null, null, FIXED);
+        merchant.activate("admin-1", "onboarded", FIXED);
         merchant.pullEvents();
 
         merchant.suspend("admin-1", "policy violation", FIXED);

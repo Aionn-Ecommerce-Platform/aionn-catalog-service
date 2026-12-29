@@ -888,6 +888,8 @@ class ProductServiceTest {
         @Test
         void rejectTransitionsProduct() {
                 Product product = publishableProduct();
+                product.submitForReview(MERCHANT_ID, FIXED);
+                product.pullEvents();
                 when(productPersistencePort.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
                 when(productPersistencePort.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -895,6 +897,83 @@ class ProductServiceTest {
                                 PRODUCT_ID, ADMIN_ID, "SPAM", "bad"));
 
                 assertThat(product.getStatus()).isEqualTo(ProductStatus.REJECTED);
+        }
+
+        @Test
+        void rejectRefusesProductNotPendingReview() {
+                Product product = publishableProduct();
+                when(productPersistencePort.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+
+                assertThatThrownBy(() -> productService.reject(new RejectProductCommand(
+                                PRODUCT_ID, ADMIN_ID, "SPAM", "bad")))
+                                .isInstanceOf(CatalogException.class)
+                                .extracting("errorCode")
+                                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+
+                assertThat(product.getStatus()).isEqualTo(ProductStatus.DRAFT);
+                verify(productPersistencePort, never()).save(any());
+                verify(eventPublisher, never()).publish(anyCollection());
+        }
+
+        @Test
+        void adminPublishApprovesProductPendingReview() {
+                Product product = publishableProduct();
+                product.submitForReview(MERCHANT_ID, FIXED);
+                product.pullEvents();
+                when(productPersistencePort.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+                when(productPersistencePort.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+
+                productService.adminPublish(PRODUCT_ID, ADMIN_ID);
+
+                assertThat(product.getStatus()).isEqualTo(ProductStatus.PUBLISHED);
+                verify(eventPublisher).publish(anyCollection());
+        }
+
+        @Test
+        void adminPublishRefusesDraftProduct() {
+                Product product = publishableProduct();
+                when(productPersistencePort.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+
+                assertThatThrownBy(() -> productService.adminPublish(PRODUCT_ID, ADMIN_ID))
+                                .isInstanceOf(CatalogException.class)
+                                .extracting("errorCode")
+                                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+
+                assertThat(product.getStatus()).isEqualTo(ProductStatus.DRAFT);
+                verify(productPersistencePort, never()).save(any());
+                verify(eventPublisher, never()).publish(anyCollection());
+        }
+
+        @Test
+        void adminPublishRefusesHiddenProduct() {
+                Product product = publishableProduct();
+                product.publish(ADMIN_ID, FIXED);
+                product.deactivate("policy", FIXED);
+                product.pullEvents();
+                when(productPersistencePort.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+
+                assertThatThrownBy(() -> productService.adminPublish(PRODUCT_ID, ADMIN_ID))
+                                .isInstanceOf(CatalogException.class)
+                                .extracting("errorCode")
+                                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+
+                assertThat(product.getStatus()).isEqualTo(ProductStatus.HIDDEN);
+                verify(productPersistencePort, never()).save(any());
+        }
+
+        @Test
+        void adminPublishChecksTransitionBeforeInventoryReadiness() {
+                Product product = publishableProduct();
+                when(productPersistencePort.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+
+                assertThatThrownBy(() -> productService.adminPublish(PRODUCT_ID, ADMIN_ID))
+                                .isInstanceOf(CatalogException.class)
+                                .extracting("errorCode")
+                                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+
+                assertThat(product.getStatus()).isEqualTo(ProductStatus.DRAFT);
+                verify(inventoryReadinessPort, never()).findSkusWithoutInventory(anyList());
+                verify(productPersistencePort, never()).save(any());
         }
 
         @Test
