@@ -278,6 +278,64 @@ class ProductTest {
     }
 
     @Test
+    void approvePublishesProductPendingReview() {
+        Product product = publishableProduct();
+        product.submitForReview(MERCHANT_ID, FIXED);
+        product.pullEvents();
+
+        product.approve("admin-1", FIXED);
+
+        assertThat(product.getStatus()).isEqualTo(ProductStatus.PUBLISHED);
+        assertThat(product.pullEvents())
+                .extracting(EventEnvelope::payload)
+                .hasAtLeastOneElementOfType(ProductEvents.ProductPublished.class);
+    }
+
+    @Test
+    void approveRefusesProductsOutsidePendingReview() {
+        Product draft = publishableProduct();
+        assertThatThrownBy(() -> draft.approve("admin-1", FIXED))
+                .isInstanceOf(CatalogException.class)
+                .extracting("errorCode")
+                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+        assertThat(draft.getStatus()).isEqualTo(ProductStatus.DRAFT);
+
+        Product hidden = publishableProduct();
+        hidden.publish("admin-1", FIXED);
+        hidden.deactivate("policy", FIXED);
+        assertThatThrownBy(() -> hidden.approve("admin-1", FIXED))
+                .isInstanceOf(CatalogException.class)
+                .extracting("errorCode")
+                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+        assertThat(hidden.getStatus()).isEqualTo(ProductStatus.HIDDEN);
+
+        Product rejected = publishableProduct();
+        rejected.submitForReview(MERCHANT_ID, FIXED);
+        rejected.reject("admin-1", "IMG_ISSUE", "Missing photos", FIXED);
+        assertThatThrownBy(() -> rejected.approve("admin-1", FIXED))
+                .isInstanceOf(CatalogException.class)
+                .extracting("errorCode")
+                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+    }
+
+    @Test
+    void rejectRefusesProductsOutsidePendingReview() {
+        Product draft = publishableProduct();
+        assertThatThrownBy(() -> draft.reject("admin-1", "IMG_ISSUE", "x", FIXED))
+                .isInstanceOf(CatalogException.class)
+                .extracting("errorCode")
+                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+
+        Product published = publishableProduct();
+        published.publish("admin-1", FIXED);
+        assertThatThrownBy(() -> published.reject("admin-1", "IMG_ISSUE", "x", FIXED))
+                .isInstanceOf(CatalogException.class)
+                .extracting("errorCode")
+                .isEqualTo(CatalogErrorCode.PRODUCT_INVALID_TRANSITION.getCode());
+        assertThat(published.getStatus()).isEqualTo(ProductStatus.PUBLISHED);
+    }
+
+    @Test
     void rejectedProductCanBeResubmittedForReview() {
         Product product = publishableProduct();
         product.submitForReview(MERCHANT_ID, FIXED);

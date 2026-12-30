@@ -334,8 +334,9 @@ public class ProductService {
 
     public Product adminPublish(String productId, String adminId) {
         Product product = required(productId);
+        product.ensurePendingReview("approve");
         ensureInventoryInitialized(product);
-        product.publish(adminId, clock);
+        product.approve(adminId, clock);
         Product saved = productPersistencePort.save(product);
         eventPublisher.publish(product.pullEvents());
         return saved;

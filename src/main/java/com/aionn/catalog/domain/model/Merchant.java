@@ -130,9 +130,8 @@ public class Merchant extends AggregateRoot {
         this.provinceCode = provinceCode;
         this.provinceName = provinceName;
         this.updatedAt = clock.instant();
-        if (this.status == MerchantStatus.PENDING) {
-            this.status = MerchantStatus.ACTIVE;
-        }
+        // Status is intentionally untouched: a PENDING storefront only becomes ACTIVE through
+        // the admin activation flow, which enforces the onboarding checks.
         registerEvent(new MerchantEvents.MerchantProfileUpdated(merchantId, this.name, logoUrl, description,
                 provinceCode, provinceName, provinceChanged, updatedAt));
     }

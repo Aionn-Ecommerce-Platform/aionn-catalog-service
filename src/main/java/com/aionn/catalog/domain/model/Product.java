@@ -235,6 +235,15 @@ public class Product extends AggregateRoot {
         registerEvent(new ProductEvents.ProductPublished(productId, adminId, updatedAt, updatedAt));
     }
 
+    /**
+     * Admin moderation approval. Only a product awaiting review can be approved; DRAFT, HIDDEN
+     * and other states must not be pushed to PUBLISHED through the moderation queue.
+     */
+    public void approve(String adminId, Clock clock) {
+        ensurePendingReview("approve");
+        publish(adminId, clock);
+    }
+
     public void submitForReview(String ownerId, Clock clock) {
         ensureTransitionAllowed(ProductStatus.PENDING_REVIEW);
         this.status = ProductStatus.PENDING_REVIEW;
@@ -250,6 +259,7 @@ public class Product extends AggregateRoot {
     }
 
     public void reject(String adminId, String reasonCode, String feedback, Clock clock) {
+        ensurePendingReview("reject");
         ensureTransitionAllowed(ProductStatus.REJECTED);
         this.status = ProductStatus.REJECTED;
         touch(clock);
@@ -360,6 +370,13 @@ public class Product extends AggregateRoot {
         Guard.require(status.canTransitionTo(next),
                 () -> new CatalogException(CatalogErrorCode.PRODUCT_INVALID_TRANSITION,
                         "Cannot transition from " + status + " to " + next));
+    }
+
+    public void ensurePendingReview(String action) {
+        Guard.require(status == ProductStatus.PENDING_REVIEW,
+                () -> new CatalogException(CatalogErrorCode.PRODUCT_INVALID_TRANSITION,
+                        "Cannot " + action + " product in status " + status
+                                + "; only PENDING_REVIEW products can be moderated"));
     }
 
     private void touch(Clock clock) {
